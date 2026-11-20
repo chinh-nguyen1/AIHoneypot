@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import mysql.connector
 
 from api.database_config import get_mysql_config
+from api.rules import match_rules
 from api.model_loader import ModelLoaderError, load_model_release
 from api.schemas import (
     AnalysisResponse,
@@ -64,7 +65,33 @@ def _load_local_model():
 
 model, vectorizer, LOCAL_MODEL_LOAD_ERROR = _load_local_model()
 
+RULE_RECOMMENDATIONS = {
+    "SQLi": "Review SQL query construction and use parameterized statements.",
+    "XSS": "Review input handling and apply context-appropriate output encoding.",
+    "CmdI": "Never pass user input to a shell; use safe APIs and strict allow-lists.",
+    "PathTraversal": "Canonicalize paths and restrict file access to an allow-listed directory.",
+}
+
+
+def _rule_result(hit):
+    # A signature match is a deterministic pattern hit, not a probability.
+    return {
+        "source": "Local_ML",
+        "classification_status": "CLASSIFIED",
+        "attack_type": hit.attack_type,
+        "confidence": 1.0,
+        "risk_score": LOCAL_RISK_SCORES[hit.attack_type],
+        "reason": None,
+        "recommendation": "Signature rule %s. %s"
+        % (hit.rule_id, RULE_RECOMMENDATIONS[hit.attack_type]),
+    }
+
+
 def _predict_local(payload: str):
+    rule_hit = match_rules(payload)
+    if rule_hit is not None:
+        return _rule_result(rule_hit)
+
     if model is None or vectorizer is None:
         return {
             "source": "Local_ML",
