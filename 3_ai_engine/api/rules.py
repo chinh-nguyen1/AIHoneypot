@@ -15,7 +15,7 @@ MAX_SCAN_CHARS = 8192
 _CMD = (
     r"(?:cat|ls|id|whoami|pwd|uname|hostname|ifconfig|ipconfig|netstat|printenv|env"
     r"|wget|curl|nc|ncat|netcat|nslookup|bash|sh|zsh|python[23]?|perl|ruby|powershell"
-    r"|echo|sleep|ping|head|tail|rm|chmod|chown|kill|ps|touch)"
+    r"|echo|sleep|ping|head|tail|rm|chmod|chown|kill|ps|touch|busybox|socat|telnet)"
 )
 _SEP = r"(?:;|&&|\|\|?|&|`|\n|\r)"
 _END = r"(?=[\s;|&)`<>$]|$)"
@@ -29,7 +29,7 @@ _RULE_SOURCES = (
     ("CmdI", "cmdi_shell_path", r"/bin/(?:ba|z|k)?sh\b|cmd\.exe|/dev/tcp/"),
     ("CmdI", "cmdi_read_sensitive_file",
      r"\b(?:cat|head|tail|less|more|type|strings|nl|tac)\s+(?:-\S+\s+)*"
-     r"(?:/(?:etc|proc|root|var)/|[a-z]:[/\\]+(?:windows|winnt)\b)"),
+     r"(?:/(?:etc|proc|root|var)/|[a-z]:[/\\]+(?:(?:windows|winnt)\b|boot\.ini\b))"),
     ("CmdI", "cmdi_php_exec", r"\b(?:system|passthru|shell_exec|popen|proc_open)\s*\("),
     ("CmdI", "cmdi_php_eval_exec", r"\b(?:exec|eval|assert)\s*\(\s*['\"$]|\bphpinfo\s*\("),
     ("CmdI", "cmdi_unix_bin_path",

