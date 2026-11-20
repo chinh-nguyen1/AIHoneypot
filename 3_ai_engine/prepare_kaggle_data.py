@@ -40,8 +40,13 @@ INVALID_TOKENS = {"", "nan", "none", "null", "n/a", "na"}
 PARAM_KEYS = ["id", "q", "search", "username", "file", "page", "cmd", "item"]
 
 
+def sanitize_payload(raw: str) -> str:
+    cleaned = raw.replace("\x00", "").replace("\r", " ").replace("\n", " ").strip()
+    return " ".join(cleaned.split())
+
+
 def wrap_pipeline_json(raw_payload: str, idx: int) -> str:
-    text = raw_payload.strip()
+    text = sanitize_payload(raw_payload)
     if text.startswith("{") and text.endswith("}"):
         try:
             parsed = json.loads(text)
@@ -101,7 +106,7 @@ def build_clean_dataset(
                 if (
                     payload.lower() not in INVALID_TOKENS
                     and label in buckets
-                    and 1 <= len(payload) <= 2000
+                    and 1 <= len(payload) <= 500
                 ):
                     buckets[label].add(wrap_pipeline_json(payload, idx))
 
@@ -128,29 +133,30 @@ def build_clean_dataset(
                 ),
                 valid_headers[0],
             )
-            label_col = next(
-                (
-                    cols[k]
-                    for k in ("label", "attack_type", "type", "class", "category", "attack")
-                    if k in cols
-                ),
-                valid_headers[-1] if len(valid_headers) >= 2 else None,
-            )
+            label_cols = [
+                cols[k]
+                for k in ("attack_type", "attack", "category", "class", "type", "label")
+                if k in cols
+            ]
+            if not label_cols and len(valid_headers) >= 2:
+                label_cols = [valid_headers[-1]]
 
             added_from_file = 0
             for idx, row in enumerate(reader):
                 raw_p = (row.get(payload_col) or "").strip()
-                if raw_p.lower() in INVALID_TOKENS or not (1 <= len(raw_p) <= 2000):
+                if raw_p.lower() in INVALID_TOKENS or not (1 <= len(raw_p) <= 500):
                     continue
-                raw_l = (row.get(label_col) or "").strip().lower() if label_col else ""
-                if raw_l == "1" and file_fallback_label:
+                label = None
+                for lcol in label_cols:
+                    raw_l = (row.get(lcol) or "").strip().lower()
+                    if raw_l == "1" and file_fallback_label:
+                        label = file_fallback_label
+                        break
+                    if raw_l in LABEL_MAP:
+                        label = LABEL_MAP[raw_l]
+                        break
+                if label is None and not label_cols and file_fallback_label:
                     label = file_fallback_label
-                elif raw_l in LABEL_MAP:
-                    label = LABEL_MAP[raw_l]
-                elif not label_col and file_fallback_label:
-                    label = file_fallback_label
-                else:
-                    label = None
 
                 if label in buckets:
                     before = len(buckets[label])
@@ -159,7 +165,7 @@ def build_clean_dataset(
                         added_from_file += 1
             print(
                 f"[INFO] {csv_file.name}: added {added_from_file} valid rows "
-                f"(payload='{payload_col}', label='{label_col}')"
+                f"(payload='{payload_col}', labels={label_cols})"
             )
 
     final_rows: list[tuple[str, str]] = []

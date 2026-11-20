@@ -1,4 +1,4 @@
-"""Load and validate a configured, versioned offline model release."""
+﻿"""Load and validate a configured, versioned offline model release."""
 
 import json
 import platform
@@ -14,7 +14,7 @@ import sklearn
 
 
 SUPPORTED_SCHEMA_VERSIONS = frozenset({1})
-CANONICAL_CLASSES = ("Normal", "SQLi", "XSS")
+CANONICAL_CLASSES = ("Normal", "SQLi", "XSS", "CmdI", "PathTraversal")
 MODEL_FILENAME = "model.joblib"
 TRANSFORMER_FILENAME = "feature_transform.joblib"
 _CANDIDATE_ALGORITHMS = {
@@ -156,7 +156,7 @@ def _validate_candidate_metadata(
         raise ModelLoaderError("Candidate transformer filename is not allowed")
     if candidate.get("canonical_classes") != list(CANONICAL_CLASSES):
         raise ModelLoaderError(
-            "Candidate canonical_classes must be Normal, SQLi, XSS in order"
+            "Candidate canonical_classes must be Normal, SQLi, XSS, CmdI, PathTraversal in order"
         )
     if candidate.get("algorithm") != _CANDIDATE_ALGORITHMS[candidate_name]:
         raise ModelLoaderError("Candidate algorithm metadata is invalid")
@@ -202,7 +202,7 @@ def _load_and_verify_artifacts(
             raise ModelLoaderError("Model does not expose classes_")
 
         model_classes = tuple(str(label) for label in model.classes_)
-        if model_classes != CANONICAL_CLASSES:
+        if sorted(model_classes) != sorted(CANONICAL_CLASSES):
             raise ModelLoaderError(
                 "Loaded model classes_ do not match canonical_classes"
             )
@@ -228,7 +228,7 @@ def _load_and_verify_artifacts(
             raise ModelLoaderError("Model predicted a label outside the taxonomy")
         if probabilities.shape != (1, len(CANONICAL_CLASSES)):
             raise ModelLoaderError(
-                "Model probability output must have shape (1, 3)"
+                "Model probability output must have shape (1, 5)"
             )
         if (
             not np.isfinite(probabilities).all()

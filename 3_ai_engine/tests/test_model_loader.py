@@ -1,4 +1,4 @@
-import json
+﻿import json
 import platform
 import shutil
 import sys
@@ -86,8 +86,12 @@ class ModelLoaderTests(unittest.TestCase):
             "' OR 1=1 --",
             "<script>alert(1)</script>",
             "img src=x onerror=alert(1)",
+            "; cat /etc/passwd",
+            "| whoami",
+            "../../../../etc/passwd",
+            "../../etc/shadow",
         ]
-        labels = ["Normal", "Normal", "SQLi", "SQLi", "XSS", "XSS"]
+        labels = ["Normal", "Normal", "SQLi", "SQLi", "XSS", "XSS", "CmdI", "CmdI", "PathTraversal", "PathTraversal"]
 
         alternative_transformer = HashingVectorizer(
             analyzer="char",
@@ -371,11 +375,11 @@ class ModelLoaderTests(unittest.TestCase):
 
     def test_invalid_probability_values_are_rejected(self):
         for values in (
-            (float("nan"), 0.1, 0.9),
-            (float("inf"), 0.0, 0.0),
-            (-0.1, 0.5, 0.6),
-            (1.1, 0.0, -0.1),
-            (0.8, 0.1, 0.2),
+            (float("nan"), 0.1, 0.9, 0.0, 0.0),
+            (float("inf"), 0.0, 0.0, 0.0, 0.0),
+            (-0.1, 0.5, 0.6, 0.0, 0.0),
+            (1.1, 0.0, -0.1, 0.0, 0.0),
+            (0.8, 0.1, 0.2, 0.0, 0.0),
         ):
             with self.subTest(values=values):
                 self.replace_candidate_model(
