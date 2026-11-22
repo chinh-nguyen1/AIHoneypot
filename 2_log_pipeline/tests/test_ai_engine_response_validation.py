@@ -139,9 +139,9 @@ class AIEngineResponseValidationTests(unittest.TestCase):
                     self.assertEqual(result.risk_score, risk)
                     self.assertEqual(result.recommendation, "review")
 
-    def test_rejects_gemini_source_and_unknown_taxonomy(self):
+    def test_rejects_unknown_source_and_unknown_taxonomy(self):
         invalid_responses = (
-            self.classified(source="Cloud_Gemini_LLM"),
+            self.classified(source="Cloud_Unknown"),
             self.classified(source="Unknown"),
             self.classified(attack_type="RCE"),
             self.classified(attack_type="Suspicious"),
@@ -155,6 +155,11 @@ class AIEngineResponseValidationTests(unittest.TestCase):
                 )
                 self.assertIsNone(result.attack_type)
                 self.assertIsNone(result.risk_score)
+
+    def test_accepts_cloud_gemini_source(self):
+        result = self.analyze(self.classified(source="Cloud_Gemini_LLM"))
+        self.assertEqual(result.status, pipeline_main.AIStatus.AI_SUCCESS)
+        self.assertEqual(result.source, "Cloud_Gemini_LLM")
 
     def test_rejects_invalid_confidence_types_ranges_and_nonfinite_values(self):
         invalid_values = (

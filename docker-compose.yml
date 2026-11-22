@@ -69,6 +69,11 @@ services:
       - "8000:8000"
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_LLM_ESCALATION: ${AI_LLM_ESCALATION:-0}
+      AI_LLM_MAX_PER_MINUTE: ${AI_LLM_MAX_PER_MINUTE:-5}
+      AI_LLM_MAX_PER_DAY: ${AI_LLM_MAX_PER_DAY:-200}
+      AI_LLM_TIMEOUT_SECONDS: ${AI_LLM_TIMEOUT_SECONDS:-8}
       MYSQL_HOST: ${MYSQL_HOST:-database}
       MYSQL_PORT: ${MYSQL_PORT:-3306}
       MYSQL_USER: ${MYSQL_USER:-honeypot_pipeline}
@@ -98,6 +103,7 @@ services:
       SENDER_EMAIL: ${SENDER_EMAIL:-your_email@gmail.com}
       SENDER_PASSWORD: ${SENDER_PASSWORD:-your_app_password}
       RECEIVER_EMAIL: ${RECEIVER_EMAIL:-admin_soc@gmail.com}
+      AI_API_TIMEOUT_SECONDS: ${AI_API_TIMEOUT_SECONDS:-2}
     volumes:
       - ./1_decoy_web/logs:/app/logs:ro
       - pipeline_state:/app/state

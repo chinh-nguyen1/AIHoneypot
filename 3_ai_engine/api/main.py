@@ -317,7 +317,8 @@ def get_live_logs():
                        WHEN a.id IS NULL OR a.classification_status <> 'CLASSIFIED' THEN 'UNCLASSIFIED'
                        ELSE 'CLASSIFIED'
                    END AS classification_status,
-                   a.recommendation AS recommendation
+                   a.recommendation AS recommendation,
+                   a.ai_source AS ai_source
             FROM raw_logs r
             LEFT JOIN ai_labels a ON a.id = (
                 SELECT a2.id

@@ -251,7 +251,7 @@ class AIFailureHandlingTests(unittest.TestCase):
 
     def test_invalid_taxonomy_source_and_numeric_fields_are_not_classified(self):
         invalid_responses = (
-            self._classified(source="Cloud_Gemini_LLM"),
+            self._classified(source="Cloud_Unknown"),
             self._classified(attack_type="RCE"),
             self._classified(confidence=True),
             self._classified(confidence=float("nan")),

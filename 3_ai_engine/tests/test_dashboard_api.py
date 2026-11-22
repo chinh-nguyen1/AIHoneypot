@@ -167,6 +167,7 @@ class DashboardApiTests(unittest.TestCase):
         self.assertIn("a.confidence_score", query)
         self.assertIn("UNCLASSIFIED", query)
         self.assertIn("a.recommendation AS recommendation", query)
+        self.assertIn("a.ai_source AS ai_source", query)
         self.assertEqual(
             result[0]["recommendation"],
             "Use parameterized SQL statements.",

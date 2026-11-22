@@ -26,7 +26,7 @@ from parser_contract import LogParseError
 from parser_dispatcher import ParserDispatcher, ParserDispatcherError
 
 AI_FAILURE_SPOOL_LOCK = threading.Lock()
-AI_SOURCES = frozenset({"Local_ML"})
+AI_SOURCES = frozenset({"Local_ML", "Cloud_Gemini_LLM"})
 AI_ATTACK_TYPES = frozenset({"Normal", "SQLi", "XSS", "CmdI", "PathTraversal"})
 AI_CLASSIFICATION_STATUSES = frozenset({"CLASSIFIED", "NEEDS_REVIEW"})
 AI_REVIEW_REASONS = frozenset(
@@ -273,7 +273,7 @@ def _verify_persisted_event(
     if (
         not isinstance(classification_status, str)
         or classification_status not in AI_CLASSIFICATION_STATUSES
-        or source != "Local_ML"
+        or source not in AI_SOURCES
         or (
             classification_reason is not None
             and (
@@ -416,10 +416,21 @@ def parse_record(raw_record: str) -> NormalizedEvent:
     return PARSER_DISPATCHER.parse(LOG_FORMAT, raw_record)
 
 
+def _ai_timeout_seconds() -> float:
+    """Seconds to wait for the AI engine (raise it when Gemini escalation is enabled)."""
+    import os
+
+    try:
+        value = float(os.getenv("AI_API_TIMEOUT_SECONDS", "").strip() or 2)
+    except ValueError:
+        return 2.0
+    return value if 1.0 <= value <= 60.0 else 2.0
+
+
 def analyze_with_ai(payload: str) -> AIAnalysisResult:
     """Call the AI service and validate its classification response."""
     try:
-        response = requests.post(AI_API_URL, json={"payload": payload}, timeout=2)
+        response = requests.post(AI_API_URL, json={"payload": payload}, timeout=_ai_timeout_seconds())
     except requests.RequestException as exc:
         return AIAnalysisResult(
             status=AIStatus.AI_RETRY,
