@@ -96,3 +96,21 @@ Phản hồi: `source`, `classification_status` (CLASSIFIED hoặc NEEDS_REVIEW)
 - **ai_source**: `Local_ML` (luật hoặc mô hình cục bộ) hoặc `Cloud_Gemini_LLM` (khi tính năng Gemini được bật).
 - **recommendation** có dạng "Signature rule <mã luật>. <hướng xử lý>" hoặc "Escalated to Gemini. <hướng xử lý>". Hiển thị như văn bản thuần, KHÔNG chèn vào HTML bằng `innerHTML`.
 - Nên làm mới dữ liệu định kỳ (khoảng 3 đến 5 giây) bằng cách gọi lại `/logs/live` và `/stats`.
+## 4. Bật Gemini (tùy chọn, mặc định tắt)
+
+Khi luật và mô hình cục bộ không phân loại được một payload trông đáng ngờ, hệ thống có thể hỏi Gemini. Gemini chỉ được nâng payload đó lên thành một loại tấn công (độ tin cậy từ 0.85 trở lên). Nó không bao giờ gán nhãn Normal, và không có văn bản tự do nào của Gemini đi vào kết quả.
+
+Thêm các dòng sau vào `.env`:
+
+    GEMINI_API_KEY=<khóa từ Google AI Studio>
+    GEMINI_MODEL=<ID model>
+    AI_LLM_ESCALATION=1
+    AI_API_TIMEOUT_SECONDS=12
+
+Tùy chọn: `AI_LLM_MAX_PER_MINUTE` (mặc định 5), `AI_LLM_MAX_PER_DAY` (mặc định 200), `AI_LLM_TIMEOUT_SECONDS` (mặc định 8). Sau đó chạy `docker compose up -d --build ai_engine` rồi `docker compose up -d --force-recreate log_pipeline`.
+
+Lưu ý:
+- Khóa chỉ để trong `.env` (file này không được commit).
+- Các payload đáng ngờ được gửi tới Google. Với gói miễn phí, dữ liệu có thể được Google dùng để cải thiện sản phẩm.
+- Tên model đổi thường xuyên, hãy lấy ID đúng từ AI Studio. Trong lần thử của chủ dự án (tháng 11/2026), model dòng "flash-lite" chạy ổn và nhanh, còn các model flash lớn thường quá tải hoặc chậm ở gói miễn phí.
+- Kết quả từ Gemini có `ai_source = "Cloud_Gemini_LLM"` và `recommendation` bắt đầu bằng "Escalated to Gemini.".
