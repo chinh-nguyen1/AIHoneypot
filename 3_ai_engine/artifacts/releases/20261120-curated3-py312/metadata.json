@@ -1,0 +1,941 @@
+{
+  "schema_version": 1,
+  "release_version": "20261120-curated3-py312",
+  "created_at_utc": "2026-11-20T04:58:33.881463+00:00",
+  "preprocessing": {
+    "payload_preserved": true,
+    "duplicate_fingerprint_normalization": "Unicode NFC",
+    "payload_transform_for_model": "candidate-specific vectorizer",
+    "threshold_selection": "not performed"
+  },
+  "random_seed": 42,
+  "training_config": {
+    "random_seed": 42,
+    "batch_size": 512,
+    "n_features": 262144,
+    "incremental_epochs": 1,
+    "baseline_max_samples": 5000,
+    "baseline_max_total_payload_chars": 5000000,
+    "baseline_max_payload_chars": 100000,
+    "small_class_warning_threshold": 20
+  },
+  "dataset_provenance": [
+    {
+      "source_file": "/app/data/raw/dataset_full.csv",
+      "size_bytes": 563538,
+      "sha256": "aac1be143247246080a1a468f87f3d81d4332635f58e1539a6962721c29ecb3f"
+    },
+    {
+      "source_file": "/app/data/raw/dataset_curated.csv",
+      "size_bytes": 77989,
+      "sha256": "d2ff9829701c53edfcc535e5a4789b6ab0f12d9d8789d899bc104091e1141f89"
+    },
+    {
+      "source_file": "/app/data/raw/dataset_curated_extra.csv",
+      "size_bytes": 27466,
+      "sha256": "a63dd585ef5d566ad3e97fc221f3cb6cfe07c308c540ce991e3cdbc5e0afe19c"
+    },
+    {
+      "source_file": "/app/data/raw/dataset_curated_normal.csv",
+      "size_bytes": 58202,
+      "sha256": "22a7a23cc2a893a965fabc7c78b5dd090804903a4e48ba0d6eb19c93b8ab0f0c"
+    }
+  ],
+  "import_stats": {
+    "records_read": 5950,
+    "valid_records": 5950,
+    "rejected_records": 0,
+    "label_counts": {
+      "SQLi": 1010,
+      "XSS": 1010,
+      "Normal": 1610,
+      "CmdI": 1310,
+      "PathTraversal": 1010
+    },
+    "empty_payloads": 0,
+    "duplicate_payloads": 0
+  },
+  "normalization_stats": {
+    "total_records": 5950,
+    "valid_records": 5950,
+    "rejected_records": 0,
+    "duplicate_records": 0,
+    "conflicting_records": 0,
+    "unique_records": 5950,
+    "counts_by_label": {
+      "SQLi": 1010,
+      "XSS": 1010,
+      "Normal": 1610,
+      "CmdI": 1310,
+      "PathTraversal": 1010
+    },
+    "counts_by_reject_reason": {}
+  },
+  "eligible_unique_records": 5950,
+  "split_counts": {
+    "train": {
+      "Normal": 1127,
+      "SQLi": 707,
+      "XSS": 707,
+      "CmdI": 917,
+      "PathTraversal": 707
+    },
+    "validation": {
+      "Normal": 242,
+      "SQLi": 152,
+      "XSS": 152,
+      "CmdI": 197,
+      "PathTraversal": 152
+    },
+    "test": {
+      "Normal": 241,
+      "SQLi": 151,
+      "XSS": 151,
+      "CmdI": 196,
+      "PathTraversal": 151
+    }
+  },
+  "split_assignment_sha256": "a76d01a0889cfcc65a9be61189be53a4b0123dacf1f128ea7121059d97f07ed8",
+  "candidates": {
+    "alternative": {
+      "status": "completed",
+      "classes": [
+        "CmdI",
+        "Normal",
+        "PathTraversal",
+        "SQLi",
+        "XSS"
+      ],
+      "training_duration_seconds": 0.963229980000051,
+      "config": {
+        "vectorizer": "HashingVectorizer",
+        "analyzer": "char",
+        "ngram_range": [
+          1,
+          3
+        ],
+        "alternate_sign": false,
+        "norm": "l2",
+        "n_features": 262144,
+        "classifier": "SGDClassifier",
+        "loss": "log_loss",
+        "incremental_epochs": 1,
+        "random_state": 42
+      },
+      "metrics": {
+        "validation": {
+          "accuracy": 0.9016759776536313,
+          "per_class": {
+            "Normal": {
+              "precision": 0.7423312883435583,
+              "recall": 1.0,
+              "f1": 0.852112676056338,
+              "support": 242
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.743421052631579,
+              "f1": 0.8528301886792453,
+              "support": 152
+            },
+            "XSS": {
+              "precision": 0.9933333333333333,
+              "recall": 0.9802631578947368,
+              "f1": 0.9867549668874172,
+              "support": 152
+            },
+            "CmdI": {
+              "precision": 0.9884393063583815,
+              "recall": 0.868020304568528,
+              "f1": 0.9243243243243243,
+              "support": 197
+            },
+            "PathTraversal": {
+              "precision": 0.9924812030075187,
+              "recall": 0.868421052631579,
+              "f1": 0.9263157894736842,
+              "support": 152
+            }
+          },
+          "macro_f1": 0.9084675890842018,
+          "confusion_matrix": [
+            [
+              242,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              35,
+              113,
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              0,
+              149,
+              0,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              171,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0,
+              132
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 895,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.10992060300009143
+        },
+        "test": {
+          "accuracy": 0.9168539325842696,
+          "per_class": {
+            "Normal": {
+              "precision": 0.7792207792207793,
+              "recall": 0.995850622406639,
+              "f1": 0.8743169398907105,
+              "support": 241
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.7947019867549668,
+              "f1": 0.8856088560885608,
+              "support": 151
+            },
+            "XSS": {
+              "precision": 0.9869281045751634,
+              "recall": 1.0,
+              "f1": 0.993421052631579,
+              "support": 151
+            },
+            "CmdI": {
+              "precision": 0.9825581395348837,
+              "recall": 0.8622448979591837,
+              "f1": 0.9184782608695652,
+              "support": 196
+            },
+            "PathTraversal": {
+              "precision": 0.9927007299270073,
+              "recall": 0.9006622516556292,
+              "f1": 0.9444444444444445,
+              "support": 151
+            }
+          },
+          "macro_f1": 0.923253910784972,
+          "confusion_matrix": [
+            [
+              240,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              26,
+              120,
+              1,
+              3,
+              1
+            ],
+            [
+              0,
+              0,
+              151,
+              0,
+              0
+            ],
+            [
+              27,
+              0,
+              0,
+              169,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0,
+              136
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 890,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.08657089500002257
+        }
+      },
+      "name": "alternative",
+      "model_filename": "model.joblib",
+      "transformer_filename": "feature_transform.joblib",
+      "algorithm": {
+        "classifier": "SGDClassifier",
+        "transformer": "HashingVectorizer"
+      },
+      "canonical_classes": [
+        "Normal",
+        "SQLi",
+        "XSS",
+        "CmdI",
+        "PathTraversal"
+      ],
+      "training_configuration": {
+        "vectorizer": "HashingVectorizer",
+        "analyzer": "char",
+        "ngram_range": [
+          1,
+          3
+        ],
+        "alternate_sign": false,
+        "norm": "l2",
+        "n_features": 262144,
+        "classifier": "SGDClassifier",
+        "loss": "log_loss",
+        "incremental_epochs": 1,
+        "random_state": 42
+      },
+      "evaluation_metrics": {
+        "validation": {
+          "accuracy": 0.9016759776536313,
+          "per_class": {
+            "Normal": {
+              "precision": 0.7423312883435583,
+              "recall": 1.0,
+              "f1": 0.852112676056338,
+              "support": 242
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.743421052631579,
+              "f1": 0.8528301886792453,
+              "support": 152
+            },
+            "XSS": {
+              "precision": 0.9933333333333333,
+              "recall": 0.9802631578947368,
+              "f1": 0.9867549668874172,
+              "support": 152
+            },
+            "CmdI": {
+              "precision": 0.9884393063583815,
+              "recall": 0.868020304568528,
+              "f1": 0.9243243243243243,
+              "support": 197
+            },
+            "PathTraversal": {
+              "precision": 0.9924812030075187,
+              "recall": 0.868421052631579,
+              "f1": 0.9263157894736842,
+              "support": 152
+            }
+          },
+          "macro_f1": 0.9084675890842018,
+          "confusion_matrix": [
+            [
+              242,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              35,
+              113,
+              1,
+              2,
+              1
+            ],
+            [
+              3,
+              0,
+              149,
+              0,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              171,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              0,
+              132
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 895,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.10992060300009143
+        },
+        "test": {
+          "accuracy": 0.9168539325842696,
+          "per_class": {
+            "Normal": {
+              "precision": 0.7792207792207793,
+              "recall": 0.995850622406639,
+              "f1": 0.8743169398907105,
+              "support": 241
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.7947019867549668,
+              "f1": 0.8856088560885608,
+              "support": 151
+            },
+            "XSS": {
+              "precision": 0.9869281045751634,
+              "recall": 1.0,
+              "f1": 0.993421052631579,
+              "support": 151
+            },
+            "CmdI": {
+              "precision": 0.9825581395348837,
+              "recall": 0.8622448979591837,
+              "f1": 0.9184782608695652,
+              "support": 196
+            },
+            "PathTraversal": {
+              "precision": 0.9927007299270073,
+              "recall": 0.9006622516556292,
+              "f1": 0.9444444444444445,
+              "support": 151
+            }
+          },
+          "macro_f1": 0.923253910784972,
+          "confusion_matrix": [
+            [
+              240,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              26,
+              120,
+              1,
+              3,
+              1
+            ],
+            [
+              0,
+              0,
+              151,
+              0,
+              0
+            ],
+            [
+              27,
+              0,
+              0,
+              169,
+              0
+            ],
+            [
+              15,
+              0,
+              0,
+              0,
+              136
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 890,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.08657089500002257
+        }
+      },
+      "bundle_files": {
+        "model": "model.joblib",
+        "feature_transform": "feature_transform.joblib"
+      }
+    },
+    "baseline": {
+      "status": "completed",
+      "training_duration_seconds": 3.691903476000107,
+      "config": {
+        "vectorizer": "TfidfVectorizer",
+        "analyzer": "char",
+        "ngram_range": [
+          1,
+          3
+        ],
+        "classifier": "RandomForestClassifier",
+        "n_estimators": 100,
+        "random_state": 42,
+        "safety_limit_train_samples": 5000,
+        "safety_limit_total_payload_chars": 5000000,
+        "safety_limit_individual_payload_chars": 100000
+      },
+      "metrics": {
+        "validation": {
+          "accuracy": 0.9854748603351955,
+          "per_class": {
+            "Normal": {
+              "precision": 0.9601593625498008,
+              "recall": 0.9958677685950413,
+              "f1": 0.9776876267748479,
+              "support": 242
+            },
+            "SQLi": {
+              "precision": 0.9932885906040269,
+              "recall": 0.9736842105263158,
+              "f1": 0.9833887043189369,
+              "support": 152
+            },
+            "XSS": {
+              "precision": 1.0,
+              "recall": 0.9868421052631579,
+              "f1": 0.9933774834437086,
+              "support": 152
+            },
+            "CmdI": {
+              "precision": 1.0,
+              "recall": 0.9746192893401016,
+              "f1": 0.987146529562982,
+              "support": 197
+            },
+            "PathTraversal": {
+              "precision": 0.9869281045751634,
+              "recall": 0.993421052631579,
+              "f1": 0.9901639344262295,
+              "support": 152
+            }
+          },
+          "macro_f1": 0.986352855705341,
+          "confusion_matrix": [
+            [
+              241,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              148,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              150,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              192,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              151
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 895,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.11740673199983576
+        },
+        "test": {
+          "accuracy": 0.9865168539325843,
+          "per_class": {
+            "Normal": {
+              "precision": 0.9525691699604744,
+              "recall": 1.0,
+              "f1": 0.9757085020242915,
+              "support": 241
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.9801324503311258,
+              "f1": 0.9899665551839464,
+              "support": 151
+            },
+            "XSS": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 151
+            },
+            "CmdI": {
+              "precision": 1.0,
+              "recall": 0.9846938775510204,
+              "f1": 0.9922879177377892,
+              "support": 196
+            },
+            "PathTraversal": {
+              "precision": 1.0,
+              "recall": 0.9602649006622517,
+              "f1": 0.9797297297297297,
+              "support": 151
+            }
+          },
+          "macro_f1": 0.9875385409351514,
+          "confusion_matrix": [
+            [
+              241,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              148,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              151,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              193,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0,
+              145
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 890,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.1623037569997905
+        }
+      },
+      "classes": [
+        "CmdI",
+        "Normal",
+        "PathTraversal",
+        "SQLi",
+        "XSS"
+      ],
+      "name": "baseline",
+      "model_filename": "model.joblib",
+      "transformer_filename": "feature_transform.joblib",
+      "algorithm": {
+        "classifier": "RandomForestClassifier",
+        "transformer": "TfidfVectorizer"
+      },
+      "canonical_classes": [
+        "Normal",
+        "SQLi",
+        "XSS",
+        "CmdI",
+        "PathTraversal"
+      ],
+      "training_configuration": {
+        "vectorizer": "TfidfVectorizer",
+        "analyzer": "char",
+        "ngram_range": [
+          1,
+          3
+        ],
+        "classifier": "RandomForestClassifier",
+        "n_estimators": 100,
+        "random_state": 42,
+        "safety_limit_train_samples": 5000,
+        "safety_limit_total_payload_chars": 5000000,
+        "safety_limit_individual_payload_chars": 100000
+      },
+      "evaluation_metrics": {
+        "validation": {
+          "accuracy": 0.9854748603351955,
+          "per_class": {
+            "Normal": {
+              "precision": 0.9601593625498008,
+              "recall": 0.9958677685950413,
+              "f1": 0.9776876267748479,
+              "support": 242
+            },
+            "SQLi": {
+              "precision": 0.9932885906040269,
+              "recall": 0.9736842105263158,
+              "f1": 0.9833887043189369,
+              "support": 152
+            },
+            "XSS": {
+              "precision": 1.0,
+              "recall": 0.9868421052631579,
+              "f1": 0.9933774834437086,
+              "support": 152
+            },
+            "CmdI": {
+              "precision": 1.0,
+              "recall": 0.9746192893401016,
+              "f1": 0.987146529562982,
+              "support": 197
+            },
+            "PathTraversal": {
+              "precision": 0.9869281045751634,
+              "recall": 0.993421052631579,
+              "f1": 0.9901639344262295,
+              "support": 152
+            }
+          },
+          "macro_f1": 0.986352855705341,
+          "confusion_matrix": [
+            [
+              241,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              148,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              150,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              192,
+              1
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              151
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 895,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.11740673199983576
+        },
+        "test": {
+          "accuracy": 0.9865168539325843,
+          "per_class": {
+            "Normal": {
+              "precision": 0.9525691699604744,
+              "recall": 1.0,
+              "f1": 0.9757085020242915,
+              "support": 241
+            },
+            "SQLi": {
+              "precision": 1.0,
+              "recall": 0.9801324503311258,
+              "f1": 0.9899665551839464,
+              "support": 151
+            },
+            "XSS": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 151
+            },
+            "CmdI": {
+              "precision": 1.0,
+              "recall": 0.9846938775510204,
+              "f1": 0.9922879177377892,
+              "support": 196
+            },
+            "PathTraversal": {
+              "precision": 1.0,
+              "recall": 0.9602649006622517,
+              "f1": 0.9797297297297297,
+              "support": 151
+            }
+          },
+          "macro_f1": 0.9875385409351514,
+          "confusion_matrix": [
+            [
+              241,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              148,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              151,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              193,
+              0
+            ],
+            [
+              6,
+              0,
+              0,
+              0,
+              145
+            ]
+          ],
+          "class_order": [
+            "Normal",
+            "SQLi",
+            "XSS",
+            "CmdI",
+            "PathTraversal"
+          ],
+          "total_samples": 890,
+          "zero_division": 0,
+          "evaluation_duration_seconds": 0.1623037569997905
+        }
+      },
+      "bundle_files": {
+        "model": "model.joblib",
+        "feature_transform": "feature_transform.joblib"
+      }
+    }
+  },
+  "comparison": {
+    "status": "complete",
+    "evaluated_split": "validation",
+    "final_test_metrics_reported_independently": true,
+    "higher_macro_f1": "baseline",
+    "per_class": {
+      "Normal": {
+        "baseline_f1": 0.9776876267748479,
+        "alternative_f1": 0.852112676056338,
+        "higher_f1": "baseline"
+      },
+      "SQLi": {
+        "baseline_f1": 0.9833887043189369,
+        "alternative_f1": 0.8528301886792453,
+        "higher_f1": "baseline"
+      },
+      "XSS": {
+        "baseline_f1": 0.9933774834437086,
+        "alternative_f1": 0.9867549668874172,
+        "higher_f1": "baseline"
+      },
+      "CmdI": {
+        "baseline_f1": 0.987146529562982,
+        "alternative_f1": 0.9243243243243243,
+        "higher_f1": "baseline"
+      },
+      "PathTraversal": {
+        "baseline_f1": 0.9901639344262295,
+        "alternative_f1": 0.9263157894736842,
+        "higher_f1": "baseline"
+      }
+    },
+    "training_duration_seconds": {
+      "baseline": 3.691903476000107,
+      "alternative": 0.963229980000051
+    },
+    "limitations": [
+      "The baseline is limited by the configured training-sample safety cap.",
+      "Training duration alone does not establish model quality."
+    ]
+  },
+  "threshold_selection": {
+    "performed": false,
+    "reason": "Serving confidence-threshold tuning is not part of this offline pipeline.",
+    "test_data_used": false
+  },
+  "library_versions": {
+    "python": "3.12.16",
+    "scikit_learn": "1.4.1.post1",
+    "joblib": "1.3.2",
+    "numpy": "1.26.4"
+  }
+}
