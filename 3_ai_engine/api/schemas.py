@@ -13,7 +13,7 @@ class PayloadRequest(BaseModel):
 
 
 class AnalysisResponse(BaseModel):
-    source: Literal["Local_ML"]
+    source: Literal["Local_ML", "Cloud_Gemini_LLM"]
     classification_status: Literal["CLASSIFIED", "NEEDS_REVIEW"]
     attack_type: Optional[AttackType]
     confidence: Optional[float] = Field(

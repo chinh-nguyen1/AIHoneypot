@@ -119,7 +119,7 @@ class AnalysisResponseSchemaTests(unittest.TestCase):
                         self.classified(attack_type=label)
                     )
         with self.assertRaises(ValidationError):
-            AnalysisResponse.model_validate(self.classified(source="Cloud_Gemini_LLM"))
+            AnalysisResponse.model_validate(self.classified(source="Cloud_Unknown"))
 
     def test_recommendation_is_string_or_null(self):
         response = self.classified(recommendation="Use parameterized queries.")

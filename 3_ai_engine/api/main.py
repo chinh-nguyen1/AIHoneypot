@@ -181,6 +181,41 @@ def _predict_local(payload: str):
     return result
 
 
+def _llm_escalation_enabled() -> bool:
+    return os.getenv("AI_LLM_ESCALATION", "0").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _escalate_to_llm(payload, local_result):
+    """Ask Gemini only about suspicious payloads that the local path left in NEEDS_REVIEW."""
+    if local_result.get("classification_status") != "NEEDS_REVIEW":
+        return local_result
+    if not _llm_escalation_enabled():
+        return local_result
+    from api.gate import should_escalate
+
+    if not should_escalate(payload):
+        return local_result
+    from api import llm_escalation
+
+    try:
+        verdict = llm_escalation.classify(payload)
+    except Exception as exc:  # the optional path must never break /analyze
+        logger.error("LLM escalation failed (%s)", type(exc).__name__)
+        return local_result
+    if verdict is None:
+        return local_result
+    attack_type, confidence = verdict
+    return {
+        "source": "Cloud_Gemini_LLM",
+        "classification_status": "CLASSIFIED",
+        "attack_type": attack_type,
+        "confidence": confidence,
+        "risk_score": LOCAL_RISK_SCORES[attack_type],
+        "reason": None,
+        "recommendation": "Escalated to Gemini. %s" % RULE_RECOMMENDATIONS[attack_type],
+    }
+
+
 @app.get("/stats")
 def get_stats():
     connection = None
@@ -325,4 +360,4 @@ def get_live_logs():
 
 @app.post("/analyze", response_model=AnalysisResponse)
 def analyze(data: PayloadRequest):
-    return _predict_local(data.payload)
+    return _escalate_to_llm(data.payload, _predict_local(data.payload))
