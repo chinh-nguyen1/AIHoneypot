@@ -31,6 +31,9 @@ CACHE_SIZE = 512
 CACHE_TTL_SECONDS = 24 * 3600
 BREAKER_FAILURES = 3
 BREAKER_PAUSE_SECONDS = 60
+RETRY_STATUSES = frozenset({500, 502, 503, 504})
+RETRY_PAUSE_SECONDS = 1.0
+MIN_RETRY_WINDOW = 2.0
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _MODEL_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _PLACEHOLDER_PREFIXES = ("your_", "replace_", "changeme")
@@ -102,6 +105,11 @@ def _allow_call(now: float) -> bool:
     return True
 
 
+def _allow_retry() -> bool:
+    with _lock:
+        return _allow_call(time.monotonic())
+
+
 def _record_result(ok: bool) -> None:
     global _failures, _paused_until
     if ok:
@@ -161,16 +169,29 @@ def _request_verdict(text: str) -> Tuple[bool, Optional[Tuple[str, float]]]:
             "responseMimeType": "application/json",
         },
     }
-    try:
-        response = requests.post(
-            API_URL.format(model=model),
-            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-            json=body,
-            timeout=_env_number("AI_LLM_TIMEOUT_SECONDS", 8.0, 1.0, float),
-        )
-    except requests.RequestException as exc:
-        logger.warning("Gemini request failed (%s)", type(exc).__name__)
-        return False, None
+    total = _env_number("AI_LLM_TIMEOUT_SECONDS", 8.0, 1.0, float)
+    started = time.monotonic()
+    response = None
+    for attempt in (1, 2):
+        try:
+            response = requests.post(
+                API_URL.format(model=model),
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=body,
+                timeout=max(1.0, total - (time.monotonic() - started)),
+            )
+        except requests.RequestException as exc:
+            logger.warning("Gemini request failed (%s)", type(exc).__name__)
+            return False, None
+        if attempt == 1 and response.status_code in RETRY_STATUSES:
+            left = total - (time.monotonic() - started) - RETRY_PAUSE_SECONDS
+            if left >= MIN_RETRY_WINDOW and _allow_retry():
+                logger.warning(
+                    "Gemini returned HTTP %s, retrying once", response.status_code
+                )
+                time.sleep(RETRY_PAUSE_SECONDS)
+                continue
+        break
     if response.status_code != 200:
         logger.warning("Gemini returned HTTP %s", response.status_code)
         return False, None

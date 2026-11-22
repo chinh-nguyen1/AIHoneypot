@@ -112,7 +112,7 @@ class LlmEscalationTests(unittest.TestCase):
             self.assertEqual(post.call_count, 1)
 
     def test_failures_are_not_cached(self):
-        with patch(POST, side_effect=[reply("", 500), reply(verdict_json("XSS", 0.9))]) as post:
+        with patch(POST, side_effect=[reply("", 404), reply(verdict_json("XSS", 0.9))]) as post:
             self.assertIsNone(llm.classify("<x>"))
             self.assertEqual(llm.classify("<x>"), ("XSS", 0.9))
             self.assertEqual(post.call_count, 2)
@@ -127,12 +127,42 @@ class LlmEscalationTests(unittest.TestCase):
             self.assertEqual(post.call_count, 2)
 
     def test_circuit_breaker_pauses_after_repeated_failures(self):
-        with patch(POST, return_value=reply("", status=500)) as post:
+        with patch(POST, return_value=reply("", status=404)) as post:
             for i in range(llm.BREAKER_FAILURES):
                 self.assertIsNone(llm.classify("x%d'" % i))
             self.assertEqual(post.call_count, llm.BREAKER_FAILURES)
             self.assertIsNone(llm.classify("another'"))
             self.assertEqual(post.call_count, llm.BREAKER_FAILURES)
+
+    def test_one_quick_retry_after_a_5xx(self):
+        with patch("api.llm_escalation.time.sleep") as sleep, patch(
+            POST, side_effect=[reply("", 503), reply(verdict_json("SQLi", 0.9))]
+        ) as post:
+            self.assertEqual(llm.classify("r1'"), ("SQLi", 0.9))
+        self.assertEqual(post.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_retry_is_limited_to_one_attempt(self):
+        with patch("api.llm_escalation.time.sleep"), patch(
+            POST, return_value=reply("", 503)
+        ) as post:
+            self.assertIsNone(llm.classify("r2'"))
+        self.assertEqual(post.call_count, 2)
+
+    def test_no_retry_for_client_errors(self):
+        for status in (400, 401, 403, 404, 429):
+            with self.subTest(status=status):
+                llm.reset_state()
+                with patch(POST, return_value=reply("", status)) as post:
+                    self.assertIsNone(llm.classify("r3'"))
+                    self.assertEqual(post.call_count, 1)
+
+    def test_retry_respects_the_minute_budget(self):
+        with patch.dict(os.environ, {"AI_LLM_MAX_PER_MINUTE": "1"}), patch(
+            "api.llm_escalation.time.sleep"
+        ), patch(POST, return_value=reply("", 503)) as post:
+            self.assertIsNone(llm.classify("r4'"))
+        self.assertEqual(post.call_count, 1)
 
     def test_payload_is_truncated_before_sending(self):
         with patch(POST, return_value=reply(verdict_json("SQLi", 0.9))) as post:
