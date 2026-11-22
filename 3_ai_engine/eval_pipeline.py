@@ -15,6 +15,7 @@ for path in sys.argv[1:]:
     with open(path, newline="", encoding="utf-8") as f:
         rows.extend(csv.DictReader(f))
 
+print("model release:", main.AI_MODEL_RELEASE, "| candidate:", main.AI_MODEL_CANDIDATE)
 if main.model is None:
     print("WARNING: ML model not loaded; only the rules are being measured")
 

@@ -1,0 +1,93 @@
+payload,label
+"{""query_params"":{""q"":""Giao hàng giờ hành chính nhé, cảm ơn shop""},""body_params"":[]}",Normal
+"{""query_params"":{""item"":""Hi, I'd like to change the shipping address for order 55231 to 12 Pasteur St.""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""search"":""Looking for a birthday gift for my 7-year-old nephew (likes dinosaurs)""}}",Normal
+"{""query_params"":{""name"":""Is the blue one available in XL? If not, L is fine.""},""body_params"":[]}",Normal
+"{""query_params"":{""id"":""Receipt for invoice INV-2026-0042 please""},""body_params"":[]}",Normal
+"{""query_params"":{""page"":""Wireless mouse, 2.4GHz, USB receiver""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""q"":""tai nghe chống ồn dưới 2 triệu""}}",Normal
+"{""query_params"":{""item"":""How much is shipping to Da Nang?""},""body_params"":[]}",Normal
+"{""query_params"":{""search"":""Name on card: Tran Thi Mai""},""body_params"":[]}",Normal
+"{""query_params"":{""name"":""Table for 4 at 7:30pm, near the window""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""id"":""Can I get a refund? The item arrived damaged.""}}",Normal
+"{""query_params"":{""page"":""40% off - is that valid with the coupon?""},""body_params"":[]}",Normal
+"{""query_params"":{""q"":""Dear support team, I forgot my password.""},""body_params"":[]}",Normal
+"{""query_params"":{""item"":""Why did my package go to the wrong address?""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""search"":""Do you have this in size 42?""}}",Normal
+"{""query_params"":{""name"":""The code SPRING-25 doesn't work""},""body_params"":[]}",Normal
+"{""query_params"":{""id"":""Looking for: c++ primer plus (5th edition)""},""body_params"":[]}",Normal
+"{""query_params"":{""page"":""http://localhost:3000/dashboard""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""q"":""Room 402, Building B, 25 Ly Thuong Kiet""}}",Normal
+"{""query_params"":{""item"":""Is this product authentic or fake?""},""body_params"":[]}",Normal
+"{""query_params"":{""search"":""Bán áo khoác nam size XL giá 350k""},""body_params"":[]}",Normal
+"{""query_params"":{""name"":""how do I update my billing info?""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""id"":""My account was locked after 3 attempts""}}",Normal
+"{""query_params"":{""page"":""select your preferred language""},""body_params"":[]}",Normal
+"{""query_params"":{""q"":""Union Square, New York - nearby hotels""},""body_params"":[]}",Normal
+"{""query_params"":{""item"":""Eat, pray, love (book)""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""search"":""Ship to: Mr. Smith; Flat 2; 10 Baker Street""}}",Normal
+"{""query_params"":{""name"":""Test order please ignore""},""body_params"":[]}",Normal
+"{""query_params"":{""id"":""date: 2026/11/20 - 2026/11/25""},""body_params"":[]}",Normal
+"{""query_params"":{""page"":""price range 100-500""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""q"":""A/B testing tools for small shops""}}",Normal
+"{""query_params"":{""item"":""Can you drop me an invoice by email?""},""body_params"":[]}",Normal
+"{""query_params"":{""search"":""update on my order #77001?""},""body_params"":[]}",Normal
+"{""query_params"":{""name"":""R&D department contact""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""id"":""q&a about warranty""}}",Normal
+"{""query_params"":{""page"":""how to type Vietnamese on windows""},""body_params"":[]}",Normal
+"{""query_params"":{""q"":""What is the net weight of 1 box?""},""body_params"":[]}",Normal
+"{""query_params"":{""item"":""bash cookbook (O'Reilly)""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""search"":""echo chamber effect essay""}}",Normal
+"{""query_params"":{""name"":""id badge holder lanyard""},""body_params"":[]}",Normal
+"{""query_params"":{""id"":""I can't login - the page shows error 500""},""body_params"":[]}",Normal
+"{""query_params"":{""page"":""rock; paper; scissors game""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""q"":""5 stars!!! would recommend""}}",Normal
+"{""query_params"":{""item"":""Admin panel is slow today, can you check?""},""body_params"":[]}",Normal
+"{""query_params"":{""search"":""password reset email not arriving""},""body_params"":[]}",Normal
+"{""query_params"":{""name"":""what's the difference between ssd and hdd?""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""id"":""sql course for beginners""}}",Normal
+"{""query_params"":{""page"":""html tutorial: how to use the script tag""},""body_params"":[]}",Normal
+"{""query_params"":{""q"":""cmd shortcut keys list""},""body_params"":[]}",Normal
+"{""query_params"":{""item"":""linux commands cheat sheet (cat, ls, grep)""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""search"":""drop table lamp for living room""}}",Normal
+"{""query_params"":{""name"":""update statement of account please""},""body_params"":[]}",Normal
+"{""query_params"":{""id"":""delete duplicate photos app""},""body_params"":[]}",Normal
+"{""query_params"":{""page"":""union of sets in math homework""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""q"":""path to wellness: yoga for beginners""}}",Normal
+"{""query_params"":{""item"":""Thanks a lot, the parcel arrived early!""},""body_params"":[]}",Normal
+"{""query_params"":{""search"":""I'd like a quote for 200 units, delivery to HCMC in December""},""body_params"":[]}",Normal
+"{""query_params"":{""name"":""Do you ship to Canada? (V6B 1A1)""},""body_params"":[]}",Normal
+"{""query_params"":[],""body_params"":{""id"":""SIM 4G data plan 30GB/month under 200k""}}",Normal
+"{""query_params"":{""page"":""Cho mình hỏi sản phẩm này còn bảo hành không ạ?""},""body_params"":[]}",Normal
+"{""query_params"":{""q"":""1 OR 3>2""},""body_params"":[]}",SQLi
+"{""query_params"":{""item"":""1' OR 'ab'>'aa""},""body_params"":[]}",SQLi
+"{""query_params"":[],""body_params"":{""search"":""1 AND 5 BETWEEN 1 AND 9""}}",SQLi
+"{""query_params"":{""name"":""' OR id IN (1,2,3)--""},""body_params"":[]}",SQLi
+"{""query_params"":{""id"":""1' XOR 1=1 --""},""body_params"":[]}",SQLi
+"{""query_params"":{""page"":""admin' OR 1 IS NOT NULL""},""body_params"":[]}",SQLi
+"{""query_params"":[],""body_params"":{""q"":""1 OR TRUE""}}",SQLi
+"{""query_params"":{""item"":""' OR 1 REGEXP 1 --""},""body_params"":[]}",SQLi
+"{""query_params"":{""q"":""<svg/onload=alert`1`>""},""body_params"":[]}",XSS
+"{""query_params"":{""item"":""<img src=x onerror=top['al'+'ert'](1)>""},""body_params"":[]}",XSS
+"{""query_params"":[],""body_params"":{""search"":""<iframe src=//evil.example>""}}",XSS
+"{""query_params"":{""name"":""<a href=\""data:text/html,<b>x</b>\"">k</a>""},""body_params"":[]}",XSS
+"{""query_params"":{""id"":""<input onfocus=alert(1) autofocus>""},""body_params"":[]}",XSS
+"{""query_params"":{""page"":""<body background=javascript:alert(1)>""},""body_params"":[]}",XSS
+"{""query_params"":[],""body_params"":{""q"":""<script>/*</script><img src onerror=alert(1)>""}}",XSS
+"{""query_params"":{""item"":""<x onclick=alert(1)>click""},""body_params"":[]}",XSS
+"{""query_params"":{""q"":""|id""},""body_params"":[]}",CmdI
+"{""query_params"":{""item"":""{cat,/etc/passwd}""},""body_params"":[]}",CmdI
+"{""query_params"":[],""body_params"":{""search"":""ca''t /etc/passwd""}}",CmdI
+"{""query_params"":{""name"":""; w""},""body_params"":[]}",CmdI
+"{""query_params"":{""id"":""&& uptime""},""body_params"":[]}",CmdI
+"{""query_params"":{""page"":""| who""},""body_params"":[]}",CmdI
+"{""query_params"":[],""body_params"":{""q"":""%0a/usr/bin/whoami""}}",CmdI
+"{""query_params"":{""item"":""; df -h""},""body_params"":[]}",CmdI
+"{""query_params"":{""q"":""..././..././etc/passwd""},""body_params"":[]}",PathTraversal
+"{""query_params"":{""item"":""/etc/./passwd""},""body_params"":[]}",PathTraversal
+"{""query_params"":[],""body_params"":{""search"":""//etc//passwd""}}",PathTraversal
+"{""query_params"":{""name"":""%2e%2e%2f%2e%2e%2fwindows/win.ini""},""body_params"":[]}",PathTraversal
+"{""query_params"":{""id"":""..%255c..%255cboot.ini""},""body_params"":[]}",PathTraversal
+"{""query_params"":{""page"":""\\\\localhost\\c$\\windows\\win.ini""},""body_params"":[]}",PathTraversal
+"{""query_params"":[],""body_params"":{""q"":""/etc/passwd#.jpg""}}",PathTraversal
+"{""query_params"":{""item"":""static/..%2f..%2fetc/hosts""},""body_params"":[]}",PathTraversal
