@@ -32,7 +32,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - honeypot_net # <-- BỔ SUNG DÒNG NÀY
+      - honeypot_net
       - soc_internal_net
 
   # 2. Web Bẫy PHP
@@ -135,17 +135,38 @@ services:
       context: .
       dockerfile: Dockerfile.attacker
     container_name: honeypot_attacker_console
+    environment:
+      LAB_BASE_URL: http://decoy_web
+      AI_ENGINE_URL: http://ai_engine:8000
+      CLASSIFICATIONS_LOG: ${CLASSIFICATIONS_LOG:-/app/logs/classifications.jsonl}
     ports:
       - "8081:80"
+    volumes:
+      - ./1_decoy_web/logs:/app/logs:ro
+    depends_on:
+      - decoy_web
+      - ai_engine
     networks:
       - honeypot_net
+      - soc_internal_net
 
+  # 7. Pentest Agent (Red Team Console)
   pentest_agent:
     build:
       context: .
       dockerfile: Dockerfile.pentest-agent
     container_name: honeypot_pentest_agent
+    environment:
+      LAB_BASE_URL: http://decoy_web
+      AI_ENGINE_URL: http://ai_engine:8000
+      CLASSIFICATIONS_LOG: ${CLASSIFICATIONS_LOG:-/app/logs/classifications.jsonl}
     ports:
-      - "8082:8000"
+      - "8082:80"
+    volumes:
+      - ./1_decoy_web/logs:/app/logs:ro
+    depends_on:
+      - decoy_web
+      - ai_engine
     networks:
       - honeypot_net
+      - soc_internal_net
