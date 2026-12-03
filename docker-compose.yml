@@ -27,6 +27,11 @@ services:
       MYSQL_USER: ${MYSQL_USER:-honeypot_pipeline}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     command: ["mysqld", "--port=${MYSQL_PORT:-3306}"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "--protocol=tcp", "--host=127.0.0.1", "--port=${MYSQL_PORT:-3306}", "ping", "--silent"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
     ports:
       - "${MYSQL_PORT:-3306}:${MYSQL_PORT:-3306}"
     volumes:
@@ -41,6 +46,9 @@ services:
       context: .
       dockerfile: Dockerfile.decoy
     container_name: honeypot_decoy_web
+    depends_on:
+      database:
+        condition: service_healthy
     environment:
       MYSQL_HOST: ${MYSQL_HOST:-database}
       MYSQL_PORT: ${MYSQL_PORT:-3306}
@@ -65,6 +73,9 @@ services:
       context: .
       dockerfile: Dockerfile.ai
     container_name: honeypot_ai_engine
+    depends_on:
+      database:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -114,8 +125,10 @@ services:
       - pipeline_state:/app/state
       - pipeline_health:/run/soc-health
     depends_on:
-      - database
-      - ai_engine
+      database:
+        condition: service_healthy
+      ai_engine:
+        condition: service_started
     networks:
       - honeypot_net
       - soc_internal_net
