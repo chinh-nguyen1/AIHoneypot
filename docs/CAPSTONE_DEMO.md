@@ -34,6 +34,16 @@ Bản phát hành `20261120-curated3-py312` dùng 895 mẫu validation và 890 m
 | Baseline đang chạy | 98,64% | 98,75% |
 | Alternative | 90,85% | 92,33% |
 
+### Baseline trên tập test
+
+| Lớp | Precision | Recall | F1 | Số mẫu |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 95,26% | 100,00% | 97,57% | 241 |
+| SQLi | 100,00% | 98,01% | 99,00% | 151 |
+| XSS | 100,00% | 100,00% | 100,00% | 151 |
+| CmdI | 100,00% | 98,47% | 99,23% | 196 |
+| PathTraversal | 100,00% | 96,03% | 97,97% | 151 |
+
 Các chỉ số đo mô hình trên bộ dữ liệu đã chuẩn bị. Khi báo cáo về log website thật, đánh giá riêng tỷ lệ cảnh báo nhầm, sự kiện bỏ sót và thời gian xử lý. [Metadata và ma trận nhầm lẫn](../3_ai_engine/artifacts/releases/20261120-curated3-py312/metadata.json)
 
 ## Phạm vi
