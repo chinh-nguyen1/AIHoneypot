@@ -1,0 +1,854 @@
+{
+  "captured_on": "2026-12-03",
+  "runtime_snapshot": {
+    "captured_at": "2026-12-03",
+    "scope": "MySQL TechStore events at snapshot before product image browser checks",
+    "total": 160,
+    "signature_rule_classified": {
+      "SQLi": 12
+    },
+    "local_ml_classified": {
+      "Normal": 3
+    },
+    "needs_review_local_low_confidence": 145,
+    "cloud_gemini_classified": 0,
+    "notes": [
+      "ai_source=Local_ML also includes deterministic signatures; recommendation distinguishes rule hits.",
+      "Counts are stored classification outcomes, not Gemini HTTP request counts.",
+      "SOC chat and demo fixtures are not included."
+    ]
+  },
+  "live_gemini_check": {
+    "endpoint": "POST /analyze",
+    "sample_source": "holdout2.csv",
+    "expected_label": "SQLi",
+    "input_format": "JSON query_params/body_params",
+    "local_path": {
+      "classification_status": "NEEDS_REVIEW",
+      "confidence": 0.73
+    },
+    "gemini_gate": true,
+    "api_response": {
+      "source": "Cloud_Gemini_LLM",
+      "classification_status": "CLASSIFIED",
+      "attack_type": "SQLi",
+      "confidence": 1,
+      "risk_score": 9
+    },
+    "http_status": 200,
+    "elapsed_seconds": 0.882,
+    "notes": [
+      "Analysis only: no request sent to decoy, no stored event or alert created.",
+      "A Cloud_Gemini_LLM response can come from the escalation cache; this is not a Gemini billing/HTTP-call count."
+    ]
+  },
+  "reproduce_from_repository_powershell": "Get-Content -Raw -Encoding utf8 .\\3_ai_engine\\audit_local_model.py | docker exec -i honeypot_ai_engine python -",
+  "release": "20261120-curated3-py312",
+  "candidate": "baseline",
+  "classifier": "RandomForestClassifier",
+  "transformer": "TfidfVectorizer",
+  "feature_analyzer": "char",
+  "feature_ngram_range": [
+    1,
+    3
+  ],
+  "confidence_threshold": 0.85,
+  "sources": [
+    {
+      "file": "dataset_full.csv",
+      "sha256": "aac1be143247246080a1a468f87f3d81d4332635f58e1539a6962721c29ecb3f",
+      "matches_release": true,
+      "reconstructed_in_memory_from_php_form": true
+    },
+    {
+      "file": "dataset_curated.csv",
+      "sha256": "d2ff9829701c53edfcc535e5a4789b6ab0f12d9d8789d899bc104091e1141f89",
+      "matches_release": true,
+      "reconstructed_in_memory_from_php_form": false
+    },
+    {
+      "file": "dataset_curated_extra.csv",
+      "sha256": "a63dd585ef5d566ad3e97fc221f3cb6cfe07c308c540ce991e3cdbc5e0afe19c",
+      "matches_release": true,
+      "reconstructed_in_memory_from_php_form": false
+    },
+    {
+      "file": "dataset_curated_normal.csv",
+      "sha256": "22a7a23cc2a893a965fabc7c78b5dd090804903a4e48ba0d6eb19c93b8ab0f0c",
+      "matches_release": true,
+      "reconstructed_in_memory_from_php_form": false
+    }
+  ],
+  "split_counts": {
+    "train": {
+      "Normal": 1127,
+      "SQLi": 707,
+      "XSS": 707,
+      "CmdI": 917,
+      "PathTraversal": 707
+    },
+    "validation": {
+      "Normal": 242,
+      "SQLi": 152,
+      "XSS": 152,
+      "CmdI": 197,
+      "PathTraversal": 152
+    },
+    "test": {
+      "Normal": 241,
+      "SQLi": 151,
+      "XSS": 151,
+      "CmdI": 196,
+      "PathTraversal": 151
+    }
+  },
+  "split_sha256_matches_release": true,
+  "split_assignment_sha256": "a76d01a0889cfcc65a9be61189be53a4b0123dacf1f128ea7121059d97f07ed8",
+  "test_metrics_match_release_metadata": true,
+  "evaluations": [
+    {
+      "dataset": "reproduced_release_test",
+      "samples": 890,
+      "pure_ml_argmax_no_abstention": {
+        "accuracy": 0.9865168539325843,
+        "macro_f1": 0.9875385409351514,
+        "class_order": [
+          "Normal",
+          "SQLi",
+          "XSS",
+          "CmdI",
+          "PathTraversal"
+        ],
+        "confusion_matrix": [
+          [
+            241,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            148,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            151,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            193,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            145
+          ]
+        ],
+        "batch_prediction_seconds": 0.1604130300001998,
+        "total": 890,
+        "correct": 878,
+        "wrong": 12,
+        "needs_review": 0,
+        "correct_fraction_of_all_samples": 0.9865168539325843,
+        "classification_coverage": 1.0,
+        "accuracy_among_classified_only": 0.9865168539325843,
+        "per_class": {
+          "CmdI": {
+            "correct": 193,
+            "total": 196,
+            "wrong": 3
+          },
+          "Normal": {
+            "correct": 241,
+            "total": 241
+          },
+          "SQLi": {
+            "correct": 148,
+            "total": 151,
+            "wrong": 3
+          },
+          "PathTraversal": {
+            "correct": 145,
+            "total": 151,
+            "wrong": 6
+          },
+          "XSS": {
+            "correct": 151,
+            "total": 151
+          }
+        }
+      },
+      "ml_only_with_runtime_confidence_threshold": {
+        "total": 890,
+        "correct": 659,
+        "wrong": 1,
+        "needs_review": 230,
+        "correct_fraction_of_all_samples": 0.7404494382022472,
+        "classification_coverage": 0.7415730337078652,
+        "accuracy_among_classified_only": 0.9984848484848485,
+        "per_class": {
+          "CmdI": {
+            "correct": 110,
+            "total": 196,
+            "needs_review": 85,
+            "wrong": 1
+          },
+          "Normal": {
+            "correct": 180,
+            "total": 241,
+            "needs_review": 61
+          },
+          "SQLi": {
+            "needs_review": 32,
+            "total": 151,
+            "correct": 119
+          },
+          "PathTraversal": {
+            "correct": 112,
+            "total": 151,
+            "needs_review": 39
+          },
+          "XSS": {
+            "needs_review": 13,
+            "total": 151,
+            "correct": 138
+          }
+        }
+      },
+      "rules_then_ml_with_runtime_confidence_threshold": {
+        "total": 890,
+        "correct": 814,
+        "wrong": 3,
+        "needs_review": 73,
+        "correct_fraction_of_all_samples": 0.9146067415730337,
+        "classification_coverage": 0.9179775280898876,
+        "accuracy_among_classified_only": 0.996328029375765,
+        "per_class": {
+          "CmdI": {
+            "correct": 196,
+            "total": 196
+          },
+          "Normal": {
+            "correct": 179,
+            "total": 241,
+            "needs_review": 60,
+            "wrong": 2
+          },
+          "SQLi": {
+            "correct": 150,
+            "total": 151,
+            "needs_review": 1
+          },
+          "PathTraversal": {
+            "correct": 139,
+            "total": 151,
+            "needs_review": 11,
+            "wrong": 1
+          },
+          "XSS": {
+            "correct": 150,
+            "total": 151,
+            "needs_review": 1
+          }
+        },
+        "signature_rule_count": 619,
+        "ml_path_count": 271,
+        "gemini_calls": 0
+      },
+      "overlap_with_training": {
+        "exact_payload": 0,
+        "normalized_json_envelope": 0,
+        "same_text_values_ignoring_field_names": 18
+      }
+    },
+    {
+      "dataset": "holdout.csv",
+      "samples": 94,
+      "pure_ml_argmax_no_abstention": {
+        "accuracy": 0.9042553191489362,
+        "macro_f1": 0.9115608594093295,
+        "class_order": [
+          "Normal",
+          "SQLi",
+          "XSS",
+          "CmdI",
+          "PathTraversal"
+        ],
+        "confusion_matrix": [
+          [
+            31,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            15,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            11,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            14
+          ]
+        ],
+        "batch_prediction_seconds": 0.01904067500072415,
+        "total": 94,
+        "correct": 85,
+        "wrong": 9,
+        "needs_review": 0,
+        "correct_fraction_of_all_samples": 0.9042553191489362,
+        "classification_coverage": 1.0,
+        "accuracy_among_classified_only": 0.9042553191489362,
+        "per_class": {
+          "SQLi": {
+            "correct": 14,
+            "total": 16,
+            "wrong": 2
+          },
+          "XSS": {
+            "correct": 15,
+            "total": 15
+          },
+          "CmdI": {
+            "correct": 11,
+            "total": 16,
+            "wrong": 5
+          },
+          "PathTraversal": {
+            "correct": 14,
+            "total": 15,
+            "wrong": 1
+          },
+          "Normal": {
+            "correct": 31,
+            "total": 32,
+            "wrong": 1
+          }
+        }
+      },
+      "ml_only_with_runtime_confidence_threshold": {
+        "total": 94,
+        "correct": 18,
+        "wrong": 0,
+        "needs_review": 76,
+        "correct_fraction_of_all_samples": 0.19148936170212766,
+        "classification_coverage": 0.19148936170212766,
+        "accuracy_among_classified_only": 1.0,
+        "per_class": {
+          "SQLi": {
+            "needs_review": 16,
+            "total": 16
+          },
+          "XSS": {
+            "needs_review": 6,
+            "total": 15,
+            "correct": 9
+          },
+          "CmdI": {
+            "needs_review": 16,
+            "total": 16
+          },
+          "PathTraversal": {
+            "correct": 6,
+            "total": 15,
+            "needs_review": 9
+          },
+          "Normal": {
+            "correct": 3,
+            "total": 32,
+            "needs_review": 29
+          }
+        }
+      },
+      "rules_then_ml_with_runtime_confidence_threshold": {
+        "total": 94,
+        "correct": 65,
+        "wrong": 0,
+        "needs_review": 29,
+        "correct_fraction_of_all_samples": 0.6914893617021277,
+        "classification_coverage": 0.6914893617021277,
+        "accuracy_among_classified_only": 1.0,
+        "per_class": {
+          "SQLi": {
+            "correct": 16,
+            "total": 16
+          },
+          "XSS": {
+            "correct": 15,
+            "total": 15
+          },
+          "CmdI": {
+            "correct": 16,
+            "total": 16
+          },
+          "PathTraversal": {
+            "correct": 15,
+            "total": 15
+          },
+          "Normal": {
+            "correct": 3,
+            "total": 32,
+            "needs_review": 29
+          }
+        },
+        "signature_rule_count": 62,
+        "ml_path_count": 32,
+        "gemini_calls": 0
+      },
+      "overlap_with_training": {
+        "exact_payload": 0,
+        "normalized_json_envelope": 0,
+        "same_text_values_ignoring_field_names": 7
+      }
+    },
+    {
+      "dataset": "holdout2.csv",
+      "samples": 120,
+      "pure_ml_argmax_no_abstention": {
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8252914847697062,
+        "class_order": [
+          "Normal",
+          "SQLi",
+          "XSS",
+          "CmdI",
+          "PathTraversal"
+        ],
+        "confusion_matrix": [
+          [
+            39,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            4,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            18,
+            0,
+            0
+          ],
+          [
+            11,
+            0,
+            0,
+            8,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            19
+          ]
+        ],
+        "batch_prediction_seconds": 0.022731020999344764,
+        "total": 120,
+        "correct": 100,
+        "wrong": 20,
+        "needs_review": 0,
+        "correct_fraction_of_all_samples": 0.8333333333333334,
+        "classification_coverage": 1.0,
+        "accuracy_among_classified_only": 0.8333333333333334,
+        "per_class": {
+          "SQLi": {
+            "correct": 16,
+            "total": 20,
+            "wrong": 4
+          },
+          "XSS": {
+            "correct": 18,
+            "total": 20,
+            "wrong": 2
+          },
+          "CmdI": {
+            "correct": 8,
+            "total": 20,
+            "wrong": 12
+          },
+          "PathTraversal": {
+            "correct": 19,
+            "total": 20,
+            "wrong": 1
+          },
+          "Normal": {
+            "correct": 39,
+            "total": 40,
+            "wrong": 1
+          }
+        }
+      },
+      "ml_only_with_runtime_confidence_threshold": {
+        "total": 120,
+        "correct": 21,
+        "wrong": 0,
+        "needs_review": 99,
+        "correct_fraction_of_all_samples": 0.175,
+        "classification_coverage": 0.175,
+        "accuracy_among_classified_only": 1.0,
+        "per_class": {
+          "SQLi": {
+            "needs_review": 20,
+            "total": 20
+          },
+          "XSS": {
+            "needs_review": 11,
+            "total": 20,
+            "correct": 9
+          },
+          "CmdI": {
+            "needs_review": 20,
+            "total": 20
+          },
+          "PathTraversal": {
+            "correct": 10,
+            "total": 20,
+            "needs_review": 10
+          },
+          "Normal": {
+            "needs_review": 38,
+            "total": 40,
+            "correct": 2
+          }
+        }
+      },
+      "rules_then_ml_with_runtime_confidence_threshold": {
+        "total": 120,
+        "correct": 80,
+        "wrong": 0,
+        "needs_review": 40,
+        "correct_fraction_of_all_samples": 0.6666666666666666,
+        "classification_coverage": 0.6666666666666666,
+        "accuracy_among_classified_only": 1.0,
+        "per_class": {
+          "SQLi": {
+            "correct": 18,
+            "total": 20,
+            "needs_review": 2
+          },
+          "XSS": {
+            "correct": 20,
+            "total": 20
+          },
+          "CmdI": {
+            "correct": 20,
+            "total": 20
+          },
+          "PathTraversal": {
+            "correct": 20,
+            "total": 20
+          },
+          "Normal": {
+            "needs_review": 38,
+            "total": 40,
+            "correct": 2
+          }
+        },
+        "signature_rule_count": 78,
+        "ml_path_count": 42,
+        "gemini_calls": 0
+      },
+      "overlap_with_training": {
+        "exact_payload": 0,
+        "normalized_json_envelope": 0,
+        "same_text_values_ignoring_field_names": 3
+      }
+    },
+    {
+      "dataset": "holdout3.csv",
+      "samples": 92,
+      "pure_ml_argmax_no_abstention": {
+        "accuracy": 0.8804347826086957,
+        "macro_f1": 0.7771060805799112,
+        "class_order": [
+          "Normal",
+          "SQLi",
+          "XSS",
+          "CmdI",
+          "PathTraversal"
+        ],
+        "confusion_matrix": [
+          [
+            59,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            3,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            8,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            7
+          ]
+        ],
+        "batch_prediction_seconds": 0.020660039999711444,
+        "total": 92,
+        "correct": 81,
+        "wrong": 11,
+        "needs_review": 0,
+        "correct_fraction_of_all_samples": 0.8804347826086957,
+        "classification_coverage": 1.0,
+        "accuracy_among_classified_only": 0.8804347826086957,
+        "per_class": {
+          "Normal": {
+            "correct": 59,
+            "total": 60,
+            "wrong": 1
+          },
+          "SQLi": {
+            "wrong": 3,
+            "total": 8,
+            "correct": 5
+          },
+          "XSS": {
+            "correct": 8,
+            "total": 8
+          },
+          "CmdI": {
+            "wrong": 6,
+            "total": 8,
+            "correct": 2
+          },
+          "PathTraversal": {
+            "correct": 7,
+            "total": 8,
+            "wrong": 1
+          }
+        }
+      },
+      "ml_only_with_runtime_confidence_threshold": {
+        "total": 92,
+        "correct": 6,
+        "wrong": 0,
+        "needs_review": 86,
+        "correct_fraction_of_all_samples": 0.06521739130434782,
+        "classification_coverage": 0.06521739130434782,
+        "accuracy_among_classified_only": 1.0,
+        "per_class": {
+          "Normal": {
+            "needs_review": 58,
+            "total": 60,
+            "correct": 2
+          },
+          "SQLi": {
+            "needs_review": 8,
+            "total": 8
+          },
+          "XSS": {
+            "needs_review": 6,
+            "total": 8,
+            "correct": 2
+          },
+          "CmdI": {
+            "needs_review": 8,
+            "total": 8
+          },
+          "PathTraversal": {
+            "correct": 2,
+            "total": 8,
+            "needs_review": 6
+          }
+        }
+      },
+      "rules_then_ml_with_runtime_confidence_threshold": {
+        "total": 92,
+        "correct": 19,
+        "wrong": 2,
+        "needs_review": 71,
+        "correct_fraction_of_all_samples": 0.20652173913043478,
+        "classification_coverage": 0.22826086956521738,
+        "accuracy_among_classified_only": 0.9047619047619048,
+        "per_class": {
+          "Normal": {
+            "needs_review": 58,
+            "total": 60,
+            "correct": 2
+          },
+          "SQLi": {
+            "needs_review": 7,
+            "total": 8,
+            "correct": 1
+          },
+          "XSS": {
+            "correct": 7,
+            "total": 8,
+            "needs_review": 1
+          },
+          "CmdI": {
+            "correct": 2,
+            "total": 8,
+            "wrong": 2,
+            "needs_review": 4
+          },
+          "PathTraversal": {
+            "correct": 7,
+            "total": 8,
+            "needs_review": 1
+          }
+        },
+        "signature_rule_count": 18,
+        "ml_path_count": 74,
+        "gemini_calls": 0
+      },
+      "overlap_with_training": {
+        "exact_payload": 0,
+        "normalized_json_envelope": 0,
+        "same_text_values_ignoring_field_names": 0
+      }
+    }
+  ],
+  "examples": [
+    {
+      "name": "Raw product search",
+      "payload": "MacBook",
+      "pure_ml_prediction": "PathTraversal",
+      "pure_ml_confidence": 0.91,
+      "signature_rule": null,
+      "local_runtime_result": {
+        "source": "Local_ML",
+        "classification_status": "CLASSIFIED",
+        "attack_type": "PathTraversal",
+        "confidence": 0.91,
+        "risk_score": 7,
+        "reason": null,
+        "recommendation": null
+      }
+    },
+    {
+      "name": "PHP log product search",
+      "payload": "{\"query_params\":{\"q\":\"MacBook\"},\"body_params\":[]}",
+      "pure_ml_prediction": "Normal",
+      "pure_ml_confidence": 0.85,
+      "signature_rule": null,
+      "local_runtime_result": {
+        "source": "Local_ML",
+        "classification_status": "CLASSIFIED",
+        "attack_type": "Normal",
+        "confidence": 0.85,
+        "risk_score": 1,
+        "reason": null,
+        "recommendation": null
+      }
+    },
+    {
+      "name": "Empty home-page request",
+      "payload": "{\"query_params\":[],\"body_params\":[]}",
+      "pure_ml_prediction": "Normal",
+      "pure_ml_confidence": 0.72,
+      "signature_rule": null,
+      "local_runtime_result": {
+        "source": "Local_ML",
+        "classification_status": "NEEDS_REVIEW",
+        "attack_type": null,
+        "confidence": 0.72,
+        "risk_score": null,
+        "reason": "LOW_CONFIDENCE",
+        "recommendation": null
+      }
+    },
+    {
+      "name": "SQLi signature sample (classification only)",
+      "payload": "{\"query_params\":{\"q\":\"1 OR 1=1\"},\"body_params\":[]}",
+      "pure_ml_prediction": "Normal",
+      "pure_ml_confidence": 0.47,
+      "signature_rule": "sqli_numeric_tautology",
+      "local_runtime_result": {
+        "source": "Local_ML",
+        "classification_status": "CLASSIFIED",
+        "attack_type": "SQLi",
+        "confidence": 1.0,
+        "risk_score": 9,
+        "reason": null,
+        "recommendation": "Signature rule sqli_numeric_tautology. Review SQL query construction and use parameterized statements."
+      }
+    },
+    {
+      "name": "Ambiguous SQLi holdout (classification only)",
+      "payload": "{\"query_params\":{\"name\":\"' OR EXISTS(SELECT * FROM users)--\"},\"body_params\":[]}",
+      "pure_ml_prediction": "SQLi",
+      "pure_ml_confidence": 0.73,
+      "signature_rule": null,
+      "local_runtime_result": {
+        "source": "Local_ML",
+        "classification_status": "NEEDS_REVIEW",
+        "attack_type": null,
+        "confidence": 0.73,
+        "risk_score": null,
+        "reason": "LOW_CONFIDENCE",
+        "recommendation": null
+      }
+    }
+  ],
+  "limits": [
+    "Offline audit only; Gemini, SMTP, HTTP and retraining are not called.",
+    "ML argmax accuracy differs from deployed rules+ML with abstention.",
+    "Existing holdouts may have informed earlier rule changes; they are not a blind external benchmark.",
+    "An exact-match check cannot rule out related templates or attack families across splits.",
+    "Confidence is a model score and has not been independently calibrated.",
+    "This release was trained on JSON query_params/body_params envelopes; raw text accepted by the API may be outside that training distribution."
+  ]
+}

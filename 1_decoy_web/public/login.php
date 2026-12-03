@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8"><title>TechStore - Đăng nhập</title><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="store.css?v=<?= filemtime(__DIR__ . '/store.css') ?>">
 </head>
 <body class="store">
     <?php require __DIR__ . '/../config/store_header.php'; ?>

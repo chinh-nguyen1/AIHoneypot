@@ -66,6 +66,13 @@
       const name = capacity ? [product.name, capacity, itemColor].join(" · ") : product.name;
       subtotal += quantity * itemPrice;
       const row = document.createElement("li");
+      const image = document.createElement("img");
+      image.className = "store-basket-image";
+      image.src = product.image;
+      image.alt = "";
+      image.width = 72;
+      image.height = 72;
+      image.loading = "lazy";
       const link = document.createElement("a");
       link.href = "product_detail.php?id=" + id;
       link.textContent = name;
@@ -89,7 +96,7 @@
         });
         controls.append(button);
       }
-      row.append(link, amount, controls);
+      row.append(image, link, amount, controls);
       list.append(row);
     }
     if (!list.children.length) {

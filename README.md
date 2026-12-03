@@ -39,3 +39,11 @@ Gemini và email cần cấu hình riêng trong `.env`. Phân loại cục bộ 
 | `desktop` | Ứng dụng Windows và bước tự bật Docker |
 
 Sau khi sửa mã nguồn, chạy lại lệnh Compose cho dịch vụ đã đổi rồi nhấn **Ctrl+R** trong ứng dụng. Xem [đóng gói Windows](desktop/README.md), [kết nối nguồn Website](docs/FRONTEND_GUIDE.md#5-kết-nối-access-log-theo-website) và [kịch bản bảo vệ](docs/CAPSTONE_DEMO.md).
+
+## Đưa web bẫy lên Internet
+
+Xem [kiến trúc và cấu hình máy chủ/SSH](docs/REMOTE_DEPLOYMENT.md). Bản server
+đặt web bẫy cùng pipeline/AI trên VPS, tách DB mồi khỏi dữ liệu SOC, chỉ công
+khai TechStore qua HTTPS. App Windows 1.3.0 có chế độ SSH để xem Dashboard và
+mô phỏng trên VPS. Cấu hình server là chuẩn bị triển khai; cần nghiệm thu với
+VPS, tên miền và khóa SSH thật trước khi kết luận hệ thống hoạt động qua Internet.

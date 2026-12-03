@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fetchLogHistory } from "../services/api";
+import { SIMULATION_URL } from "../services/connections";
 import EventGuidance from "./EventGuidance";
 
 function StateMessage({ children, error = false }) {
@@ -183,7 +184,7 @@ export default function LiveLogTable({ logs, loading, refreshing, error, mode = 
     <section className="soc-panel soc-events" id={sectionId} aria-labelledby="events-title">
       <div className="soc-panel-heading">
         <div><h2 id="events-title">{title}</h2><p>{description}</p></div>
-        {mode === "demo" && <a href="http://localhost:8081/">Mở trang mô phỏng</a>}
+        {mode === "demo" && <a href={SIMULATION_URL}>Mở trang mô phỏng</a>}
         <button type="button" onClick={() => exportEvents(rows, mode === "demo")} disabled={!rows.length}>Xuất CSV trang này</button>
       </div>
       <form className="soc-filters soc-history-filters" onSubmit={submitSearch}>

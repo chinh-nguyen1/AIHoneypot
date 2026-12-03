@@ -1,5 +1,8 @@
+<?php require_once __DIR__ . '/store_product_image.php'; ?>
 <article class="store-card">
-    <div class="store-art store-art--<?= $product['tone'] ?>" aria-hidden="true"><i></i></div>
+    <a class="store-product-image-link" href="product_detail.php?id=<?= $id ?>">
+        <?php store_product_image($product); ?>
+    </a>
     <div class="store-card-content">
         <p class="store-category"><?= $product['category'] ?></p>
         <h3><a href="product_detail.php?id=<?= $id ?>"><?= $product['name'] ?></a></h3>

@@ -1,0 +1,36 @@
+{
+  "downloaded_on": "2026-12-03",
+  "purpose": "Manufacturer product imagery for the local TechStore educational demonstration. Copyright remains with the respective manufacturers; no redistribution license is asserted.",
+  "images": [
+    {
+      "file": "iphone-15-pro-max.png",
+      "owner": "Apple",
+      "page": "https://support.apple.com/en-us/111828",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone-15-pro-max.png"
+    },
+    {
+      "file": "macbook-pro-m3.jpg",
+      "owner": "Apple",
+      "page": "https://www.apple.com/newsroom/2023/10/apple-unveils-new-macbook-pro-featuring-m3-chips/",
+      "source": "https://www.apple.com/newsroom/images/2023/10/apple-unveils-new-macbook-pro-featuring-m3-chips/article/Apple-MacBook-Pro-M3-Xcode-231030_big.jpg.medium.jpg"
+    },
+    {
+      "file": "apple-watch-series-9.png",
+      "owner": "Apple",
+      "page": "https://support.apple.com/en-ie/111833",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/apple-watch-series-9.png"
+    },
+    {
+      "file": "sony-wh-1000xm5.png",
+      "owner": "Sony",
+      "page": "https://helpguide.sony.net/mdr/wh1000xm5/v1/en/index.html",
+      "source": "https://helpguide.sony.net/mdr/wh1000xm5/v1/en/contents/image/Top_image_WH-1000XM5.png"
+    },
+    {
+      "file": "galaxy-s25-ultra.jpg",
+      "owner": "Samsung",
+      "page": "https://www.samsung.com/ie/smartphones/galaxy-s25-ultra/specs/",
+      "source": "https://images.samsung.com/is/image/samsung/assets/ie/2501/specs/p3_163x346_Titanium_Gray.jpg"
+    }
+  ]
+}

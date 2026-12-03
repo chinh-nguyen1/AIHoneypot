@@ -7,4 +7,11 @@ Máy cần cài sẵn Docker Desktop và thư mục đồ án có `docker-compos
 
 Nhấn Alt để hiện menu ứng dụng. Dùng Ctrl+1 để về Tổng quan, Ctrl+2 để mở màn hình mô phỏng sự kiện hoặc Ctrl+R để tải lại. Trợ lý SOC và Gemini dùng cấu hình của AI Engine trong Docker.
 
+Từ phiên bản 1.3.0, có thể kết nối tới máy chủ bằng `soc-connection.json` đặt cạnh
+file exe. Sao chép cấu hình mẫu đi kèm, điền SSH Host alias và link TechStore.
+Chế độ `ssh` tự mở đường hầm đến Dashboard/API trên máy chủ, không bật Docker
+local; báo lỗi khi cổng trùng hoặc SSH lỗi. Cần thiết lập khóa và xác nhận
+fingerprint máy chủ bằng OpenSSH trước lần chạy đầu tiên. Xem
+[hướng dẫn triển khai từ xa](../docs/REMOTE_DEPLOYMENT.md).
+
 Để đóng gói từ mã nguồn trên Windows, chạy `npm ci` rồi `npm run package:windows` trong thư mục `desktop`. Kết quả nằm trong `desktop/dist`.

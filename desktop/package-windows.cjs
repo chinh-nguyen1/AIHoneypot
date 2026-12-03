@@ -23,11 +23,12 @@ renameSync(join(buildDirectory, "electron.exe"), join(buildDirectory, "AIHoneypo
 
 const appDirectory = join(buildDirectory, "resources", "app");
 mkdirSync(appDirectory);
-for (const file of ["main.cjs", "start-services.cjs", "package.json"]) {
+for (const file of ["main.cjs", "start-services.cjs", "connection-config.cjs", "remote-services.cjs", "package.json"]) {
   copyFileSync(join(__dirname, file), join(appDirectory, file));
 }
 writeFileSync(join(appDirectory, "project-location.json"), JSON.stringify({ projectDirectory: resolve(__dirname, "..") }));
 copyFileSync(join(__dirname, "README.md"), join(buildDirectory, "README.md"));
+copyFileSync(join(__dirname, "soc-connection.example.json"), join(buildDirectory, "soc-connection.example.json"));
 
 execFileSync(
   "tar.exe",

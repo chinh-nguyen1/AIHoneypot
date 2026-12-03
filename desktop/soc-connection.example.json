@@ -1,0 +1,6 @@
+{
+  "mode": "ssh",
+  "sshHost": "aihoneypot-vps",
+  "label": "Capstone VPS",
+  "decoyUrl": "https://trap.example.vn/"
+}

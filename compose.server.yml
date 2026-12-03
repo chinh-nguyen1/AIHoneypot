@@ -1,0 +1,79 @@
+# Use after docker-compose.yml AND compose.demo.yml, on the remote server.
+# The public edge is opt-in. Management ports stay on server loopback.
+services:
+  database:
+    restart: unless-stopped
+  ai_engine:
+    restart: unless-stopped
+  log_pipeline:
+    restart: unless-stopped
+    networks: !override
+      - decoy_isolated
+      - soc_internal_net
+  frontend_dashboard:
+    restart: unless-stopped
+  decoy_web:
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: decoy_database
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: techstore_decoy
+      MYSQL_USER: decoy_demo
+      MYSQL_PASSWORD: ${DECOY_DB_PASSWORD:?Set a separate DECOY_DB_PASSWORD for the decoy database}
+    depends_on: !override
+      decoy_database:
+        condition: service_healthy
+    networks: !override
+      - decoy_isolated
+    volumes:
+      - ./deploy/decoy-remoteip.conf:/etc/apache2/conf-enabled/soc-remoteip.conf:ro
+  decoy_database:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: techstore_decoy
+      MYSQL_USER: decoy_demo
+      MYSQL_PASSWORD: ${DECOY_DB_PASSWORD:?Set a separate DECOY_DB_PASSWORD for the decoy database}
+      MYSQL_ROOT_PASSWORD: ${DECOY_DB_ROOT_PASSWORD:?Set a separate DECOY_DB_ROOT_PASSWORD}
+    healthcheck:
+      test: ["CMD", "mysqladmin", "--protocol=tcp", "--host=127.0.0.1", "ping", "--silent"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+    volumes:
+      - decoy_mysql_data:/var/lib/mysql
+      - ./deploy/decoy-schema.sql:/docker-entrypoint-initdb.d/decoy.sql:ro
+    networks:
+      - decoy_isolated
+  public_edge:
+    image: caddy:2-alpine
+    profiles: ["public-edge"]
+    restart: unless-stopped
+    environment:
+      DECOY_DOMAIN: ${DECOY_DOMAIN:?Set the real DNS name of the decoy before using compose.server.yml}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - decoy_tls_data:/data
+      - decoy_tls_config:/config
+    networks:
+      decoy_isolated:
+        ipv4_address: 172.30.231.2
+      edge_internet: {}
+    depends_on:
+      - decoy_web
+
+networks:
+  decoy_isolated:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.231.0/24
+  edge_internet: {}
+
+volumes:
+  decoy_mysql_data:
+  decoy_tls_data:
+  decoy_tls_config:

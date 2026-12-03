@@ -140,6 +140,10 @@ services:
       dockerfile: Dockerfile.dashboard
       args:
         REACT_APP_API_BASE_URL: ${REACT_APP_API_BASE_URL:-http://localhost:8000}
+        REACT_APP_DASHBOARD_URL: ${REACT_APP_DASHBOARD_URL:-http://localhost:3000/}
+        REACT_APP_SIMULATION_URL: ${REACT_APP_SIMULATION_URL:-http://localhost:8081/}
+        REACT_APP_DECOY_URL: ${REACT_APP_DECOY_URL:-http://localhost:8083/}
+        REACT_APP_ENVIRONMENT_LABEL: ${REACT_APP_ENVIRONMENT_LABEL:-Môi trường local}
     container_name: honeypot_dashboard
     ports:
       - "3000:80"

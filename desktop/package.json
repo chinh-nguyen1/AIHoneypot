@@ -1,11 +1,12 @@
 {
   "name": "aihoney-soc-desktop",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "productName": "AIHoneypot SOC Dashboard",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
+    "test": "node --test connection.test.cjs",
     "package:windows": "node package-windows.cjs"
   },
   "devDependencies": {

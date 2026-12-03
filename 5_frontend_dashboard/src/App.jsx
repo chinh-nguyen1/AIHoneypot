@@ -7,6 +7,7 @@ import SocChat from "./components/SocChat";
 import DemoEvents from "./components/DemoEvents";
 import Websites from "./components/Websites";
 import { fetchDashboardStats, fetchDemoLogs, fetchLiveLogs, fetchPipelineStatus } from "./services/api";
+import { DECOY_URL, ENVIRONMENT_LABEL } from "./services/connections";
 import "./dashboard.css";
 
 const initialState = { data: null, loading: true, error: null };
@@ -180,11 +181,14 @@ export default function App() {
           <a href="#websites" aria-current={section === "websites" ? "location" : undefined}>
             <span aria-hidden="true">◎</span>Website
           </a>
+          <a href={DECOY_URL} target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">↗</span>Mở TechStore
+          </a>
           <button type="button" className="soc-chat-launch" aria-haspopup="dialog" aria-controls="soc-chat" onClick={() => setChatOpen(true)}>
             <span aria-hidden="true">✦</span>Trợ lý SOC
           </button>
         </nav>
-        <div className="soc-sidebar-footer"><span className="status-dot" /> Môi trường local</div>
+        <div className="soc-sidebar-footer"><span className="status-dot" /> {ENVIRONMENT_LABEL}</div>
       </aside>
 
       <main className="soc-main" id="overview">

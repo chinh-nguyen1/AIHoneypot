@@ -3,6 +3,8 @@ require_once __DIR__ . '/../config/request_logger.php';
 honeypot_log_http_request();
 require_once __DIR__ . '/../config/db.php';
 $products = require __DIR__ . '/../config/store_catalog.php';
+require_once __DIR__ . '/../config/store_product_image.php';
+$picks = [$products[2], $products[3]];
 $featured = $products[5];
 $categories = [];
 foreach ($products as $product) {
@@ -22,7 +24,7 @@ if ($category !== '') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TechStore – Sản phẩm công nghệ</title>
-    <link rel="stylesheet" href="store.css">
+    <link rel="stylesheet" href="store.css?v=<?= filemtime(__DIR__ . '/store.css') ?>">
 </head>
 <body class="store">
     <?php require __DIR__ . '/../config/store_header.php'; ?>
@@ -35,13 +37,13 @@ if ($category !== '') {
                     <a href="#catalog-title" class="store-button">Khám phá sản phẩm</a>
                 </div>
                 <a href="product_detail.php?id=5" class="store-featured">
-                    <div class="store-art store-art--phone" aria-hidden="true"><i></i></div>
+                    <?php store_product_image($featured, false); ?>
                     <strong><?= $featured['name'] ?></strong>
                 </a>
             </section>
             <aside class="store-home-picks" aria-label="Sản phẩm đáng chú ý">
-                <a href="product_detail.php?id=2" class="store-pick"><span class="store-art store-art--laptop" aria-hidden="true"><i></i></span><strong>MacBook Pro M3</strong></a>
-                <a href="product_detail.php?id=3" class="store-pick"><span class="store-art store-art--audio" aria-hidden="true"><i></i></span><strong>Sony WH-1000XM5</strong></a>
+                <a href="product_detail.php?id=2" class="store-pick"><?php store_product_image($picks[0], false); ?><strong>MacBook Pro M3</strong></a>
+                <a href="product_detail.php?id=3" class="store-pick"><?php store_product_image($picks[1], false); ?><strong>Sony WH-1000XM5</strong></a>
             </aside>
         </div>
         <section class="store-catalog" aria-labelledby="catalog-title">

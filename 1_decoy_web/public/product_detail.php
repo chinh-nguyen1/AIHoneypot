@@ -10,6 +10,7 @@ $product_id = $_GET['id'] ?? '1';
 $sql = "SELECT * FROM raw_logs WHERE id = $product_id"; 
 $conn->query($sql); // Chạy query mồi
 $catalog = require __DIR__ . '/../config/store_catalog.php';
+require_once __DIR__ . '/../config/store_product_image.php';
 $catalogId = is_scalar($product_id) ? filter_var($product_id, FILTER_VALIDATE_INT) : false;
 $product = $catalog[$catalogId] ?? null;
 if (!$product) http_response_code(404);
@@ -20,7 +21,7 @@ if (!$product) http_response_code(404);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TechStore – Chi tiết sản phẩm</title>
-    <link rel="stylesheet" href="store.css">
+    <link rel="stylesheet" href="store.css?v=<?= filemtime(__DIR__ . '/store.css') ?>">
     <script src="basket.js" defer></script>
 </head>
 <body class="store">
@@ -29,7 +30,7 @@ if (!$product) http_response_code(404);
         <nav class="store-breadcrumb" aria-label="Đường dẫn"><a href="index.php">Trang chủ</a><span aria-hidden="true">/</span><span>Chi tiết sản phẩm</span></nav>
         <?php if ($product): ?>
             <article class="store-panel store-detail">
-                <div class="store-art store-art--<?= $product['tone'] ?>" aria-hidden="true"><i></i></div>
+                <?php store_product_image($product, false); ?>
                 <div>
                     <p class="store-category"><?= $product['category'] ?> · <?= $product['brand'] ?></p>
                     <h1><?= $product['name'] ?></h1>

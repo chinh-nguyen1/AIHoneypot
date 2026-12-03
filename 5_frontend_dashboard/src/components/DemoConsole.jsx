@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createDemoEvent, fetchDemoLogs, fetchDemoVariants } from "../services/api";
+import { dashboardSection } from "../services/connections";
 
 const scenarios = [
   ["SQLi", "SQL Injection"],
@@ -57,8 +58,8 @@ export default function DemoConsole() {
       </div>
       <header className="soc-panel soc-demo-header">
         <h1>Mô phỏng sự kiện SOC</h1>
-        <p>Chọn một biến thể để tạo sự kiện mẫu và xem khuyến nghị xử lý trên dashboard.</p>
-        <a href="http://localhost:3000/#events-demo">Mở nhật ký mô phỏng trong SOC Dashboard →</a>
+        <p>Chọn một biến thể để tạo sự kiện mẫu và xem khuyến nghị xử lý trên dashboard. Mẫu này được tạo trong API, không gửi yêu cầu tấn công tới TechStore.</p>
+        <a href={dashboardSection("events-demo")}>Mở nhật ký mô phỏng trong SOC Dashboard</a>
       </header>
       {variantsError && <p role="alert">Không thể tải các biến thể. Tải lại trang để thử lại.</p>}
       {!variants && !variantsError && <p role="status">Đang tải các biến thể…</p>}

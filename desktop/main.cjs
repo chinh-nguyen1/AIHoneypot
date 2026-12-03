@@ -1,9 +1,13 @@
 const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
 const { startServices } = require("./start-services.cjs");
+const { dirname } = require("node:path");
+const { loadConnectionConfig } = require("./connection-config.cjs");
+const { startRemoteServices, stopRemoteServices } = require("./remote-services.cjs");
 
 const dashboard = new URL("http://localhost:3000/#overview");
 const simulation = new URL("http://localhost:8081/");
-const techStore = new URL("http://localhost:8083/");
+let techStore = new URL("http://localhost:8083/");
+let connectionMode = "local";
 const appOrigins = new Set([dashboard.origin, simulation.origin]);
 let window;
 let displayedPage = dashboard;
@@ -35,7 +39,15 @@ function openApp(page) {
   if (startup) return;
   servicesReady = false;
   showStartup("Đang chuẩn bị hệ thống…");
-  startup = startServices(app.getAppPath(), showStartup)
+  startup = Promise.resolve().then(async () => {
+    const config = loadConnectionConfig(app.getAppPath(), dirname(app.getPath("exe")));
+    techStore = new URL(config.decoyUrl);
+    connectionMode = config.mode;
+    window.setTitle("AIHoneypot SOC Dashboard · " + config.label);
+    if (config.mode === "ssh") return startRemoteServices(config, showStartup);
+    await stopRemoteServices();
+    return startServices(app.getAppPath(), showStartup);
+  })
     .then(() => {
       servicesReady = true;
       if (!window.isDestroyed()) openPage(displayedPage);
@@ -53,8 +65,8 @@ function openPage(page) {
       dialog.showMessageBox(window, {
         type: "warning",
         title: "AIHoneypot SOC Dashboard",
-        message: "Không kết nối được tới dịch vụ SOC trên máy này.",
-        detail: "Nhấn Ctrl+R để app kiểm tra Docker và thử lại.",
+        message: "Không kết nối được tới dịch vụ SOC đã chọn.",
+        detail: connectionMode === "ssh" ? "Nhấn Ctrl+R để app kết nối lại SSH." : "Nhấn Ctrl+R để app kiểm tra Docker và thử lại.",
       });
     }
   });
@@ -129,6 +141,7 @@ if (app.requestSingleInstanceLock()) {
     if (window.isMinimized()) window.restore();
     window.focus();
   });
+  app.on("before-quit", () => { stopRemoteServices().catch(() => {}); });
   app.on("window-all-closed", () => app.quit());
   app.whenReady().then(createWindow);
 } else {

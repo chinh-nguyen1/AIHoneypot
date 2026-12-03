@@ -49,7 +49,7 @@ function honeypot_escape_comment_output($value): string
     <meta charset="UTF-8">
     <title>TechStore - Đánh Giá Sản Phẩm</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="store.css?v=<?= filemtime(__DIR__ . '/store.css') ?>">
 </head>
 <body class="store">
     <?php require __DIR__ . '/../config/store_header.php'; ?>

@@ -14,7 +14,7 @@ $products = array_filter($catalog, static function ($product) use ($query) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TechStore – Tìm kiếm</title>
-    <link rel="stylesheet" href="store.css">
+    <link rel="stylesheet" href="store.css?v=<?= filemtime(__DIR__ . '/store.css') ?>">
 </head>
 <body class="store">
     <?php require __DIR__ . '/../config/store_header.php'; ?>
