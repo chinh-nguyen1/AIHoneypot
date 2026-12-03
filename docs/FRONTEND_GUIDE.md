@@ -4,29 +4,7 @@ Tài liệu này mô tả cách chạy hệ thống và dữ liệu mà giao di�
 
 ## 1. Chạy hệ thống
 
-```powershell
-git clone https://github.com/chinh-nguyen1/AIHoneypot.git
-cd AIHoneypot
-git checkout wip/pipeline-hardening-20261105
-Copy-Item .env.example .env
-# Mở .env và ĐỔI các mật khẩu giữ chỗ (MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, ...) TRƯỚC lần chạy đầu tiên
-docker compose up -d --build
-```
-
-Lưu ý quan trọng: MySQL khởi tạo cơ sở dữ liệu bằng mật khẩu của lần chạy đầu tiên. Đổi mật khẩu trong `.env` sau đó sẽ không có tác dụng nếu không xóa volume (`docker compose down -v`, lệnh này xóa toàn bộ dữ liệu).
-
-Dashboard sẽ trống cho đến khi có lưu lượng. Để tạo dữ liệu thử, mở Attacker Console (cổng 8081) và bấm các nút Pentest Agent, hoặc gửi request tới trang mồi (cổng 8080).
-
-| Dịch vụ | Cổng trên máy |
-|---|---|
-| Dashboard (React, build bằng nginx) | 3000 |
-| Decoy web (trang mồi PHP) | 8080 |
-| Attacker console | 8081 |
-| Pentest agent | 8082 |
-| AI engine (API) | 8000 |
-| MySQL | 3306 |
-
-Mã giao diện nằm ở `5_frontend_dashboard/`. API cho phép mọi nguồn gốc (CORS mở), nên có thể gọi trực tiếp từ giao diện chạy ở cổng khác.
+Dùng cấu hình và các địa chỉ trong [README](../README.md#chạy-bản-demo). Mã React nằm trong `5_frontend_dashboard/`. Mục Website dùng Dashboard local tại cổng 3000. Dữ liệu mô phỏng mở trên cổng 8081.
 
 ## 2. API (http://localhost:8000)
 
@@ -90,7 +68,7 @@ Phản hồi: `source`, `classification_status` (CLASSIFIED hoặc NEEDS_REVIEW)
 
 ## 3. Ý nghĩa dữ liệu
 
-- **UNCLASSIFIED (chưa phân loại)** nghĩa là hệ thống chưa đủ chắc chắn hoặc chưa có kết quả. Điều này KHÔNG có nghĩa là an toàn. Lưu lượng bình thường hiện cũng thường nằm ở trạng thái này, nên `normal_count` thường bằng 0.
+- **UNCLASSIFIED (chưa phân loại)** nghĩa là hệ thống chưa đủ chắc chắn hoặc chưa có kết quả. Điều này KHÔNG có nghĩa là an toàn. Dùng mục Lượt truy cập để xem yêu cầu đã được hệ thống ghi nhận là truy cập thông thường.
 - **risk_score** cố định theo loại tấn công: SQLi 9, XSS 8, CmdI 10, PathTraversal 7.
 - **confidence_score**: với `recommendation` bắt đầu bằng "Signature rule" thì giá trị 1.0 chỉ là khớp mẫu luật, không phải xác suất. Với mô hình ML là xác suất. Với Gemini là con số do Gemini tự báo cáo, chưa hiệu chỉnh.
 - **ai_source**: `Local_ML` (luật hoặc mô hình cục bộ) hoặc `Cloud_Gemini_LLM` (khi tính năng Gemini được bật).
@@ -114,3 +92,13 @@ Lưu ý:
 - Các payload đáng ngờ được gửi tới Google. Với gói miễn phí, dữ liệu có thể được Google dùng để cải thiện sản phẩm.
 - Tên model đổi thường xuyên, hãy lấy ID đúng từ AI Studio. Trong lần thử của chủ dự án (tháng 11/2026), model dòng "flash-lite" chạy ổn và nhanh, còn các model flash lớn thường quá tải hoặc chậm ở gói miễn phí.
 - Kết quả từ Gemini có `ai_source = "Cloud_Gemini_LLM"` và `recommendation` bắt đầu bằng "Escalated to Gemini.".
+
+## 5. Kết nối access log theo website
+
+Trong SOC Dashboard, mở **Website**, nhập tên hiển thị và tên miền, rồi chọn **Thêm website**. Chọn nguồn trong **Website đang xem**. Dashboard có bộ lọc sự kiện bảo mật, cần xem xét và truy cập bình thường riêng cho nguồn đó. Nhật ký TechStore và mô phỏng tiếp tục hiển thị ở các mục hiện có.
+
+- **Nhập tệp**. Chọn tệp access log UTF-8 theo định dạng Common hoặc Combined của Nginx hay Apache. Mỗi lô tối đa 512 KB và 1.000 dòng. Chia tệp lớn thành các phần không trùng nhau. App nhận lại cùng một lô mà không cộng thêm số sự kiện.
+- **Nhận log tự động**. Trong **Kết nối bộ gửi log**, sao chép endpoint và khóa của website. Bộ gửi thực hiện `POST` với `Content-Type: text/plain`, header `Authorization: Bearer <khóa>` và nội dung là các dòng access log. Dùng một khóa cho đúng website. Nếu tạo khóa mới, cập nhật cấu hình bộ gửi.
+- **Máy chủ từ xa**. Cổng 8000 trong cấu hình local chỉ nhận kết nối trên máy chạy SOC. Nếu gửi qua mạng, dùng VPN hoặc proxy HTTPS chỉ chuyển tiếp `POST /soc/websites/<id>/logs`. Các đường dẫn quản trị và xem nhật ký dùng trên dashboard local. Đặt giới hạn tốc độ và kích thước lô ở proxy.
+
+Log của website được phân tích cục bộ. Hệ thống lưu thời điểm, IP nguồn, phương thức, đường dẫn, mã HTTP và kết quả phân loại trong `websites.sqlite3` trên volume `soc_demo_state`. Query, referrer và user agent được bỏ khi lưu. Chỉ nhập log của website bạn có quyền quản lý và chuẩn bị log không chứa bí mật trong đường dẫn.

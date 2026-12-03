@@ -19,18 +19,18 @@ ChartJS.register(
   Legend,
 );
 
-const chartColors = [
-  ["rgba(244, 67, 54, 0.85)", "#f44336"],
-  ["rgba(255, 152, 0, 0.85)", "#ff9800"],
-  ["rgba(76, 175, 80, 0.85)", "#4caf50"],
-  ["rgba(96, 125, 139, 0.85)", "#607d8b"],
-  ["rgba(156, 39, 176, 0.85)", "#9c27b0"],
-];
+const classificationColors = {
+  Normal: "#82ddbc",
+  SQLi: "#f18b8b",
+  XSS: "#f2ba77",
+  CmdI: "#c8a4f4",
+  PathTraversal: "#8cb9ef",
+};
 
 export function createAttackChartData(stats) {
   const attackCounts = stats.attack_counts;
   const labels = Object.keys(attackCounts);
-  const colors = labels.map((_, index) => chartColors[index % chartColors.length]);
+  const colors = labels.map((label) => classificationColors[label] ?? "#a4b2c8");
 
   return {
     labels,
@@ -38,9 +38,9 @@ export function createAttackChartData(stats) {
       {
         label: "Số sự kiện theo nhãn phân loại",
         data: labels.map((label) => attackCounts[label]),
-        backgroundColor: colors.map(([background]) => background),
-        borderColor: colors.map(([, border]) => border),
-        borderWidth: 1,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderRadius: 5, maxBarThickness: 56,
       },
     ],
   };
@@ -59,6 +59,7 @@ export default function AttackChart({
   loading,
   refreshing,
   error,
+  title = "Phân loại sự kiện",
 }) {
   const chartData =
     stats && stats.attack_counts ? createAttackChartData(stats) : null;
@@ -67,30 +68,17 @@ export default function AttackChart({
   const options = {
     responsive: true,
     plugins: {
-      legend: { position: "top", labels: { color: "#ffffff" } },
-      title: {
-        display: true,
-        text: "📊 Phân loại sự kiện theo nhãn AI",
-        color: "#ffffff",
-        font: { size: 16 },
-      },
+      legend: { display: false },
     },
     scales: {
       x: { ticks: { color: "#cccccc" }, grid: { color: "#333344" } },
-      y: { ticks: { color: "#cccccc" }, grid: { color: "#333344" } },
+      y: { beginAtZero: true, ticks: { color: "#cccccc", precision: 0 }, grid: { color: "#263348" } },
     },
   };
 
   return (
-    <div
-      style={{
-        background: "#1e1e2f",
-        padding: "20px",
-        borderRadius: "8px",
-        marginBottom: "20px",
-        color: "#fff",
-      }}
-    >
+    <div className="soc-panel">
+      <h2>{title}</h2>
       {error && (
         <StatusMessage error>
           Không thể cập nhật biểu đồ: {error}

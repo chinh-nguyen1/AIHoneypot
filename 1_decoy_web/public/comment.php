@@ -48,28 +48,40 @@ function honeypot_escape_comment_output($value): string
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Đánh Giá Sản Phẩm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="store.css">
 </head>
-<body style="font-family: Arial; padding: 40px; background: #f4f6f9;">
-    <div style="max-width: 650px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px;">
-        <h2>💬 Đánh Giá & Bình Luận Sản Phẩm</h2>
-        
-        <form method="POST" style="margin-bottom: 30px;">
-            <p><input type="text" name="author" placeholder="Tên của bạn" style="width: 100%; padding: 8px; box-sizing: border-box;" required></p>
-            <p><textarea name="content" rows="4" placeholder="Viết đánh giá của bạn (VD: Sản phẩm rất tốt...)" style="width: 100%; padding: 8px; box-sizing: border-box;" required></textarea></p>
-            <button type="submit" style="padding: 10px 20px; background: #28a745; color: #fff; border: none; border-radius: 4px;">Gửi đánh giá</button>
-        </form>
-
-        <h3>Khách Hàng Nói Gì:</h3>
-        <?php if (!empty($comments)): ?>
-            <?php foreach (array_reverse($comments) as $c): ?>
-                <div style="background: #f8f9fa; padding: 12px; margin-bottom: 10px; border-left: 4px solid #007bff; border-radius: 4px;">
-                    <b><?= honeypot_escape_comment_output($c['author'] ?? '') ?></b> <small style="color: #888;">(<?= honeypot_escape_comment_output($c['time'] ?? '') ?>)</small>
-                    <p style="margin: 5px 0 0 0;"><?= honeypot_escape_comment_output($c['content'] ?? '') ?></p>
-                </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <p style="color: #888;">Chưa có bình luận nào. Hãy là người đầu tiên đánh giá!</p>
-        <?php endif; ?>
-    </div>
+<body class="store">
+    <?php require __DIR__ . '/../config/store_header.php'; ?>
+    <main class="store-container">
+        <h1 class="store-page-title">Đánh giá sản phẩm</h1>
+        <div class="store-columns store-columns--reviews">
+            <section class="store-panel">
+                <h2>Gửi đánh giá của bạn</h2>
+                <form method="POST" class="store-fields">
+                    <label for="author">Họ và tên</label>
+                    <input id="author" type="text" name="author" autocomplete="name" required>
+                    <label for="content">Nội dung đánh giá</label>
+                    <textarea id="content" name="content" rows="5" required></textarea>
+                    <button type="submit">Gửi đánh giá</button>
+                </form>
+            </section>
+            <section class="store-panel">
+                <h2>Khách hàng nói gì</h2>
+                <?php if (!empty($comments)): ?>
+                    <?php foreach (array_reverse($comments) as $c): ?>
+                        <article class="store-review">
+                            <strong><?= honeypot_escape_comment_output($c['author'] ?? '') ?></strong>
+                            <small><?= honeypot_escape_comment_output($c['time'] ?? '') ?></small>
+                            <p><?= honeypot_escape_comment_output($c['content'] ?? '') ?></p>
+                        </article>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="store-muted">Chưa có đánh giá nào.</p>
+                <?php endif; ?>
+            </section>
+        </div>
+    </main>
+    <?php require __DIR__ . '/../config/store_footer.php'; ?>
 </body>
 </html>

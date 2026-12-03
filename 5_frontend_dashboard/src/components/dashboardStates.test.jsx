@@ -29,6 +29,7 @@ const stats = {
   total_logs: 0,
   classified_count: 0,
   unclassified_count: 0,
+  review_count: 0,
   attack_counts: {},
   sqli_count: 0,
   xss_count: 0,
@@ -47,10 +48,10 @@ function renderText(element) {
 
 describe("Dashboard states and real values", () => {
   test("statistics with zero values remain zero", () => {
-    const text = renderText(<OverviewCards stats={stats} />);
+    const text = renderText(<OverviewCards stats={stats} demoCounts={{ SQLi: 0, XSS: 0, CmdI: 0, PathTraversal: 0 }} />);
     expect(text).toContain("Tổng số sự kiện0");
-    expect(text).toContain("Tấn công SQL Injection0");
-    expect(text).toContain("Chưa phân loại0");
+    expect(text).toContain("Tấn công SQL Injection0Mô phỏng");
+    expect(text).toContain("Cần xem xét0");
   });
 
   test("chart has no demo fallback and preserves unknown labels", () => {
@@ -140,4 +141,36 @@ describe("Dashboard states and real values", () => {
     expect(text).toContain("Use parameterized SQL statements.");
     expect(text).not.toContain("Chưa có khuyến nghị");
   });
+});
+
+test("clicking a classified event opens its three recommendations", () => {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+
+  try {
+    act(() => root.render(<LiveLogTable logs={[{
+      id: "42",
+      created_at: "2026-11-01T04:00:00",
+      client_ip: "192.0.2.10",
+      http_method: "GET",
+      request_uri: "/search.php",
+      classification_status: "CLASSIFIED",
+      attack_type: "SQLi",
+      confidence_score: 0.9,
+      risk_score: 9,
+      recommendation: "Use parameterized SQL statements.",
+    }]} />));
+    const label = container.querySelector('button[aria-label="Xem cách xử lý SQLi cho sự kiện 42"]');
+    act(() => label.click());
+    expect(container.querySelector("dialog").open).toBe(true);
+    expect(container.querySelectorAll("dialog ol li")).toHaveLength(3);
+    expect(container.querySelector("dialog ol").textContent).toContain("Tham số hóa truy vấn");
+    expect(container.querySelector("dialog details").textContent).toContain("Use parameterized SQL statements.");
+  } finally {
+    act(() => root.unmount());
+    if (originalShowModal) HTMLDialogElement.prototype.showModal = originalShowModal;
+    else delete HTMLDialogElement.prototype.showModal;
+  }
 });

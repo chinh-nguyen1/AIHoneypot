@@ -1,65 +1,64 @@
 <?php
 require_once __DIR__ . '/../config/request_logger.php';
 honeypot_log_http_request();
-
-require_once '../config/db.php';
-
-// Danh sách sản phẩm mẫu TechStore
-$products = [
-    ['id' => 1, 'name' => 'iPhone 15 Pro Max 256GB', 'price' => '32.990.000 VNĐ', 'img' => 'https://via.placeholder.com/200?text=iPhone+15'],
-    ['id' => 2, 'name' => 'MacBook Pro M3 14-inch', 'price' => '39.990.000 VNĐ', 'img' => 'https://via.placeholder.com/200?text=MacBook+M3'],
-    ['id' => 3, 'name' => 'Tai nghe Sony WH-1000XM5', 'price' => '8.490.000 VNĐ', 'img' => 'https://via.placeholder.com/200?text=Sony+Headphone'],
-    ['id' => 4, 'name' => 'Đồng hồ Apple Watch Series 9', 'price' => '10.290.000 VNĐ', 'img' => 'https://via.placeholder.com/200?text=Apple+Watch']
-];
+require_once __DIR__ . '/../config/db.php';
+$products = require __DIR__ . '/../config/store_catalog.php';
+$featured = $products[5];
+$categories = [];
+foreach ($products as $product) {
+    $categories[$product['tone']] = $product['category'];
+}
+$category = $_GET['category'] ?? '';
+if (!is_string($category) || !isset($categories[$category])) {
+    $category = '';
+}
+if ($category !== '') {
+    $products = array_filter($products, static fn ($product) => $product['tone'] === $category);
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>TechStore - Cửa Hàng Công Nghệ Hàng Đầu</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; }
-        header { background: #007bff; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
-        header a { color: #fff; text-decoration: none; margin-left: 15px; font-weight: bold; }
-        .container { max-width: 1100px; margin: 30px auto; padding: 0 15px; }
-        .banner { background: #e9ecef; padding: 30px; border-radius: 8px; text-align: center; margin-bottom: 30px; }
-        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        .card { background: #fff; border-radius: 8px; padding: 15px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .card img { max-width: 100%; border-radius: 4px; }
-        .card h4 { margin: 10px 0 5px 0; font-size: 16px; }
-        .card p { color: #dc3545; font-weight: bold; margin: 5px 0 15px 0; }
-        .btn { background: #28a745; color: #fff; text-decoration: none; padding: 8px 15px; border-radius: 4px; display: inline-block; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TechStore – Sản phẩm công nghệ</title>
+    <link rel="stylesheet" href="store.css">
 </head>
-<body>
-    <header>
-        <h2>🛒 TechStore</h2>
-        <nav>
-            <a href="index.php">Trang chủ</a>
-            <a href="search.php">Tìm kiếm</a>
-            <a href="cart.php">Giỏ hàng</a>
-            <a href="login.php">Đăng nhập</a>
-            <a href="register.php">Đăng ký</a>
-        </nav>
-    </header>
-
-    <div class="container">
-        <div class="banner">
-            <h1>Chào Mừng Đến Với TechStore</h1>
-            <p>Khuyến mãi siêu khủng giảm giá đến 30% cho các thiết bị công nghệ mới nhất!</p>
-        </div>
-
-        <h3>🔥 Sản Phẩm Nổi Bật</h3>
-        <div class="grid">
-            <?php foreach ($products as $p): ?>
-                <div class="card">
-                    <img src="<?= $p['img'] ?>" alt="<?= $p['name'] ?>">
-                    <h4><?= $p['name'] ?></h4>
-                    <p><?= $p['price'] ?></p>
-                    <a href="product_detail.php?id=<?= $p['id'] ?>" class="btn">Xem Chi Tiết</a>
+<body class="store">
+    <?php require __DIR__ . '/../config/store_header.php'; ?>
+    <main class="store-container">
+        <div class="store-home-hero">
+            <section class="store-hero">
+                <div>
+                    <h1>Nâng tầm trải nghiệm công nghệ</h1>
+                    <p>Khám phá điện thoại, máy tính, tai nghe và đồng hồ tại TechStore.</p>
+                    <a href="#catalog-title" class="store-button">Khám phá sản phẩm</a>
                 </div>
-            <?php endforeach; ?>
+                <a href="product_detail.php?id=5" class="store-featured">
+                    <div class="store-art store-art--phone" aria-hidden="true"><i></i></div>
+                    <strong><?= $featured['name'] ?></strong>
+                </a>
+            </section>
+            <aside class="store-home-picks" aria-label="Sản phẩm đáng chú ý">
+                <a href="product_detail.php?id=2" class="store-pick"><span class="store-art store-art--laptop" aria-hidden="true"><i></i></span><strong>MacBook Pro M3</strong></a>
+                <a href="product_detail.php?id=3" class="store-pick"><span class="store-art store-art--audio" aria-hidden="true"><i></i></span><strong>Sony WH-1000XM5</strong></a>
+            </aside>
         </div>
-    </div>
+        <section class="store-catalog" aria-labelledby="catalog-title">
+            <div class="store-section-title"><h2 id="catalog-title">Sản phẩm nổi bật</h2><span><?= count($products) ?> sản phẩm</span></div>
+            <nav class="store-filters" aria-label="Danh mục sản phẩm">
+                <a href="index.php"<?= $category === '' ? ' aria-current="page"' : '' ?>>Tất cả</a>
+                <?php foreach ($categories as $slug => $label): ?>
+                    <a href="index.php?category=<?= rawurlencode($slug) ?>"<?= $category === $slug ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+                <?php endforeach; ?>
+            </nav>
+            <div class="store-grid">
+                <?php foreach ($products as $id => $product): ?>
+                    <?php require __DIR__ . '/../config/store_product_card.php'; ?>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    </main>
+    <?php require __DIR__ . '/../config/store_footer.php'; ?>
 </body>
 </html>

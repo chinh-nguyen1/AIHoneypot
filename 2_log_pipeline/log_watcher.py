@@ -38,6 +38,7 @@ from config import (
 from inbox_consumer import InboxConsumer
 from inbox_record import create_inbox_event
 from inbox_writer import write_inbox_event
+from pipeline_health import configured_path, publish
 from single_writer_lock import SingleWriterLock
 
 
@@ -366,6 +367,10 @@ class DurableLogWatcher:
     def run_forever(self) -> None:
         """Capture source records and consume Inbox while holding watcher lock."""
         with self:
+            health_path = configured_path()
+            heartbeat_at = float("-inf")
+            initial = self._load_existing_checkpoint() if health_path else None
+            last_ingested = initial.updated_at if initial and initial.last_ingestion_key else None
             consumer = InboxConsumer(
                 inbox_directory=self.inbox_directory,
                 checkpoint_path=self.checkpoint_path,
@@ -376,8 +381,14 @@ class DurableLogWatcher:
                 self.next_byte_offset,
             )
             while True:
-                self.poll_once()
+                ingested = self.poll_once()
                 consumer.consume_once()
+                if ingested:
+                    last_ingested = datetime.now(timezone.utc).isoformat()
+                now = time.monotonic()
+                if health_path and (ingested or now - heartbeat_at >= 5):
+                    publish(health_path, last_ingested)
+                    heartbeat_at = now
                 time.sleep(self.polling_interval)
 
     def _load_existing_checkpoint(self) -> Checkpoint:

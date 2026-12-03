@@ -24,6 +24,9 @@ class _FastAPI:
     def add_middleware(self, *args, **kwargs):
         pass
 
+    def include_router(self, router):
+        pass
+
     def get(self, *args, **kwargs):
         return lambda function: function
 
@@ -40,6 +43,8 @@ def _load_main():
     fastapi = types.ModuleType("fastapi")
     fastapi.FastAPI = _FastAPI
     fastapi.HTTPException = _HTTPException
+    fastapi.Request = object
+    fastapi.Query = lambda **kwargs: None
     cors_module = types.ModuleType("fastapi.middleware.cors")
     cors_module.CORSMiddleware = object()
     middleware_module = types.ModuleType("fastapi.middleware")
@@ -55,6 +60,10 @@ def _load_main():
     mysql.connector = connector
     api = types.ModuleType("api")
     api.__path__ = [str(AI_ENGINE_ROOT / "api")]
+    schemas = types.ModuleType("api.schemas")
+    schemas.AnalysisResponse = object
+    schemas.CANONICAL_ATTACK_TYPES = ("Normal", "SQLi", "XSS", "CmdI", "PathTraversal")
+    schemas.PayloadRequest = _PayloadRequest
     advisor = types.ModuleType("api.llm_advisor")
     advisor.LLMInvalidResponseError = type(
         "LLMInvalidResponseError", (ValueError,), {}
@@ -78,6 +87,8 @@ def _load_main():
         "mysql": mysql,
         "mysql.connector": connector,
         "api": api,
+        "api.schemas": schemas,
+        "api.websites": types.SimpleNamespace(router=object()),
         "api.llm_advisor": advisor,
         "api.database_config": database_config,
         "api.model_loader": model_loader,
@@ -107,7 +118,7 @@ class DashboardApiTests(unittest.TestCase):
     def test_stats_count_latest_classifications_and_unclassified_events(self):
         self.cursor.fetchone.side_effect = [
             {"total_logs": 7, "unique_ips": 4},
-            {"unclassified_count": 2},
+            {"unclassified_count": 2, "review_count": 1},
         ]
         self.cursor.fetchall.return_value = [
             {"attack_type": "SQLi", "event_count": 2},
@@ -121,6 +132,7 @@ class DashboardApiTests(unittest.TestCase):
         self.assertEqual(result["total_logs"], 7)
         self.assertEqual(result["classified_count"], 5)
         self.assertEqual(result["unclassified_count"], 2)
+        self.assertEqual(result["review_count"], 1)
         self.assertEqual(result["attack_counts"]["Suspicious"], 1)
         self.assertEqual(result["normal_count"], 1)
         self.assertEqual(result["unique_ips"], 4)
@@ -209,6 +221,33 @@ class DashboardApiTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.status_code, 503)
         self.connection.close.assert_called_once()
+
+
+    def test_history_scopes_search_risk_and_keyset_pagination(self):
+        self.cursor.fetchall.return_value = [
+            {"id": "31", "classification_status": "CLASSIFIED"},
+            {"id": "24", "classification_status": "CLASSIFIED"},
+        ]
+
+        page = self.module.get_log_history(
+            before=40, limit=1, q=" /search%_ ", period="24h", high_risk=True
+        )
+
+        self.assertEqual([row["id"] for row in page["items"]], ["31"])
+        self.assertEqual(page["next_before"], "31")
+        query, params = self.cursor.execute.call_args.args
+        self.assertIn("r.id < %s", query)
+        self.assertIn("a.risk_score >= 8", query)
+        self.assertIn("LOCATE(%s, r.request_uri)", query)
+        self.assertNotIn("/search%_", query)
+        self.assertEqual(params, (40, 24, *(["/search%_"] * 5), 2))
+
+    def test_history_has_no_next_cursor_when_it_reaches_the_end(self):
+        self.cursor.fetchall.return_value = []
+        self.assertEqual(
+            self.module.get_log_history(), {"items": [], "next_before": None}
+        )
+
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ if ($order_code) {
     $sql = "SELECT * FROM raw_logs WHERE client_ip = '$order_code'";
     $conn->query($sql);
     
-    $search_result = "<div style='color:red; margin-top:15px;'>Mã đơn hàng '$order_code' không tồn tại trên hệ thống!</div>";
+    $search_result = 'Mã đơn hàng ' . $order_code . ' không tồn tại trên hệ thống.';
 }
 ?>
 <!DOCTYPE html>
@@ -20,20 +20,36 @@ if ($order_code) {
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Giỏ Hàng & Tra Cứu Đơn Hàng</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="store.css">
 </head>
-<body style="font-family: Arial; padding: 40px; background: #f4f6f9;">
-    <div style="max-width: 700px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px;">
-        <h2>🛒 Giỏ Hàng Của Bạn</h2>
-        <p style="color: #666;">Hiện chưa có sản phẩm nào trong giỏ hàng. <a href="index.php">Tiếp tục mua sắm</a></p>
+<body class="store">
+    <?php require __DIR__ . '/../config/store_header.php'; ?>
+    <main class="store-container">
+        <h1 class="store-page-title">Giỏ hàng của bạn</h1>
+        <div class="store-columns">
+            <section class="store-panel store-basket" aria-label="Sản phẩm trong giỏ">
+                <ul data-basket-items><li>Giỏ hàng đang trống.</li></ul>
+                <strong class="store-subtotal">Tạm tính <span data-basket-total>0 ₫</span></strong>
+                <a href="index.php" data-continue-shopping>Tiếp tục mua sắm</a>
+                <span data-basket-status role="status"></span>
+            </section>
+            <section class="store-panel">
+                <h2>Tra cứu đơn hàng</h2>
+                <form method="GET" class="store-fields">
+                    <label for="order-code">Mã đơn hàng</label>
+                    <input id="order-code" type="text" name="order_code" value="<?= htmlspecialchars(is_string($order_code) ? $order_code : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" placeholder="Ví dụ ORD12345">
+                    <button type="submit">Tra cứu</button>
+                </form>
+                <?php if ($search_result !== ''): ?>
+                    <p class="store-notice store-notice--error" role="status"><?= htmlspecialchars($search_result, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+                <?php endif; ?>
+            </section>
+        </div>
+        <script type="application/json" data-catalog><?= json_encode(require __DIR__ . '/../config/store_catalog.php', JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+        <script src="basket.js" defer></script>
         
-        <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
-        
-        <h3>📦 Tra Cứu Trạng Thái Đơn Hàng</h3>
-        <form method="GET">
-            <input type="text" name="order_code" value="<?= $order_code ?>" placeholder="Nhập mã đơn hàng (VD: ORD12345)" style="padding: 10px; width: 350px;">
-            <button type="submit" style="padding: 10px 20px; background: #007bff; color: #fff; border: none; border-radius: 4px;">Tra cứu</button>
-        </form>
-        <?= $search_result ?>
-    </div>
+    </main>
+    <?php require __DIR__ . '/../config/store_footer.php'; ?>
 </body>
 </html>

@@ -1,10 +1,12 @@
 import logging
+import json
 import math
 import os
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated, Literal
 
-from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 import mysql.connector
 
@@ -16,10 +18,12 @@ from api.schemas import (
     CANONICAL_ATTACK_TYPES,
     PayloadRequest,
 )
+from api.websites import router as websites_router
 
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="AI-WebHoneypot Core Engine")
+app.include_router(websites_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -216,6 +220,23 @@ def _escalate_to_llm(payload, local_result):
     }
 
 
+@app.get("/soc/pipeline-status")
+def pipeline_status():
+    location = os.getenv("PIPELINE_HEALTH_FILE")
+    try:
+        if not location:
+            raise ValueError("Pipeline health path is missing")
+        snapshot = json.loads(Path(location).read_text(encoding="utf-8"))
+        heartbeat = datetime.fromisoformat(snapshot["heartbeat_at"])
+        elapsed = (datetime.now(timezone.utc) - heartbeat).total_seconds()
+        return {
+            "status": "running" if 0 <= elapsed <= 30 else "stale",
+            "last_ingested_at": snapshot.get("last_ingested_at"),
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"status": "unavailable", "last_ingested_at": None}
+
+
 @app.get("/stats")
 def get_stats():
     connection = None
@@ -254,13 +275,9 @@ def get_stats():
         }
 
         cursor.execute(
-            """
-            SELECT COUNT(*) AS unclassified_count
-            FROM raw_logs r
-            WHERE NOT EXISTS (
-                SELECT 1 FROM ai_labels a WHERE a.log_id = r.id AND a.classification_status = 'CLASSIFIED'
-            )
-            """
+            "SELECT COUNT(CASE WHEN a.id IS NULL OR a.classification_status <> 'CLASSIFIED' THEN 1 END) AS unclassified_count, "
+            f"COUNT(CASE WHEN ({EVENT_KIND_SQL}) = 'REVIEW' THEN 1 END) AS review_count "
+            + LOG_EVENTS_FROM
         )
         unclassified = cursor.fetchone()
         if not isinstance(unclassified, dict):
@@ -270,6 +287,7 @@ def get_stats():
             "total_logs": totals["total_logs"],
             "classified_count": sum(attack_counts.values()),
             "unclassified_count": unclassified["unclassified_count"],
+            "review_count": unclassified["review_count"],
             "attack_counts": attack_counts,
             "sqli_count": attack_counts.get("SQLi", 0),
             "xss_count": attack_counts.get("XSS", 0),
@@ -300,8 +318,54 @@ def get_stats():
         ) from error
     return result
 
-@app.get("/logs/live")
-def get_live_logs():
+LOG_EVENTS_FROM = """
+    FROM raw_logs r
+    LEFT JOIN ai_labels a ON a.id = (
+        SELECT a2.id
+        FROM ai_labels a2
+        WHERE a2.log_id = r.id
+        ORDER BY a2.analyzed_at DESC, a2.id DESC
+        LIMIT 1
+    )
+"""
+
+# Operational triage for undecided events. Use specific signals in the recorded
+# input, and keep the model's original classification status intact.
+REVIEW_SIGNAL_PATTERN = (
+    r"<[[:space:]]*/?[[:space:]]*(script|iframe|object)([[:space:]/>]|$)"
+    r"|(^|[^[:alnum:]_])union[[:space:]]+(all[[:space:]]+)?select([^[:alnum:]_]|$)"
+    r"|[.][.][/\\]"
+    r"|(^|[[:space:];|&])(/bin/(sh|bash)|powershell)([[:space:]]|$)"
+)
+REVIEW_SIGNAL_SQL = "CONVERT(X'" + REVIEW_SIGNAL_PATTERN.encode("utf-8").hex() + "' USING utf8mb4)"
+EVENT_KIND_SQL = f"""
+    CASE
+        WHEN a.classification_status = 'CLASSIFIED' THEN
+            CASE WHEN a.attack_type = 'Normal' THEN 'ACCESS' ELSE 'ATTACK' END
+        WHEN REGEXP_LIKE(LEFT(COALESCE(r.raw_payload, ''), 16384), {REVIEW_SIGNAL_SQL}, 'i') THEN 'REVIEW'
+        ELSE 'ACCESS'
+    END
+"""
+LOG_EVENTS_SQL = f"""
+    SELECT CAST(r.id AS CHAR) AS id,
+           r.created_at, r.client_ip, r.http_method, r.request_uri,
+           a.attack_type, a.confidence_score, a.risk_score,
+           CASE
+               WHEN a.id IS NULL OR a.classification_status <> 'CLASSIFIED' THEN 'UNCLASSIFIED'
+               ELSE 'CLASSIFIED'
+           END AS classification_status,
+           a.recommendation AS recommendation, a.ai_source AS ai_source,
+           {EVENT_KIND_SQL} AS event_kind
+""" + LOG_EVENTS_FROM
+
+EVENT_SCOPES = {
+    "security": f"({EVENT_KIND_SQL}) IN ('ATTACK', 'REVIEW')",
+    "review": f"({EVENT_KIND_SQL}) = 'REVIEW'",
+    "access": f"({EVENT_KIND_SQL}) = 'ACCESS'",
+}
+
+
+def read_log_events(query, parameters=None):
     connection = None
     cursor = None
     error = None
@@ -309,28 +373,10 @@ def get_live_logs():
     try:
         connection = mysql.connector.connect(**get_mysql_config())
         cursor = connection.cursor(dictionary=True)
-        query = """
-            SELECT CAST(r.id AS CHAR) AS id,
-                   r.created_at, r.client_ip, r.http_method, r.request_uri,
-                   a.attack_type, a.confidence_score, a.risk_score,
-                   CASE
-                       WHEN a.id IS NULL OR a.classification_status <> 'CLASSIFIED' THEN 'UNCLASSIFIED'
-                       ELSE 'CLASSIFIED'
-                   END AS classification_status,
-                   a.recommendation AS recommendation,
-                   a.ai_source AS ai_source
-            FROM raw_logs r
-            LEFT JOIN ai_labels a ON a.id = (
-                SELECT a2.id
-                FROM ai_labels a2
-                WHERE a2.log_id = r.id
-                ORDER BY a2.analyzed_at DESC, a2.id DESC
-                LIMIT 1
-            )
-            ORDER BY r.id DESC
-            LIMIT 10
-        """
-        cursor.execute(query)
+        if parameters is None:
+            cursor.execute(query)
+        else:
+            cursor.execute(query, parameters)
         rows = cursor.fetchall()
         for row in rows:
             if row["classification_status"] != "CLASSIFIED":
@@ -350,14 +396,132 @@ def get_live_logs():
 
     if error is not None:
         logger.error(
-            "Live log query failed",
+            "Dashboard log query failed",
             exc_info=(type(error), error, error.__traceback__),
         )
         raise HTTPException(
             status_code=503,
-            detail="Live events are temporarily unavailable",
+            detail="Dashboard events are temporarily unavailable",
         ) from error
     return rows
+
+
+@app.get("/logs/live")
+def get_live_logs(scope: Literal["all", "security"] = "all"):
+    where = " WHERE " + EVENT_SCOPES[scope] if scope != "all" else ""
+    return read_log_events(LOG_EVENTS_SQL + where + " ORDER BY r.id DESC LIMIT 10")
+
+
+@app.get("/logs/history")
+def get_log_history(
+    before: Annotated[int | None, Query(gt=0, le=9223372036854775807)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    q: Annotated[str, Query(max_length=160)] = "",
+    period: Literal["all", "24h", "7d", "30d"] = "all",
+    status: Literal["all", "CLASSIFIED", "UNCLASSIFIED"] = "all",
+    high_risk: bool = False,
+    scope: Literal["all", "security", "review", "access"] = "all",
+):
+    conditions = []
+    parameters = []
+    if scope != "all":
+        conditions.append(EVENT_SCOPES[scope])
+    if before is not None:
+        conditions.append("r.id < %s")
+        parameters.append(before)
+    if period != "all":
+        conditions.append("r.created_at >= CURRENT_TIMESTAMP - INTERVAL %s HOUR")
+        parameters.append({"24h": 24, "7d": 168, "30d": 720}[period])
+    if status == "CLASSIFIED" or high_risk:
+        conditions.append("a.classification_status = 'CLASSIFIED'")
+    if status == "UNCLASSIFIED":
+        conditions.append("(a.id IS NULL OR a.classification_status <> 'CLASSIFIED')")
+    if high_risk:
+        conditions.append("a.risk_score >= 8 AND a.attack_type <> 'Normal'")
+    search = q.strip()
+    if search:
+        conditions.append(
+            "(LOCATE(%s, CAST(r.id AS CHAR)) > 0 OR LOCATE(%s, r.client_ip) > 0 "
+            "OR LOCATE(%s, r.http_method) > 0 OR LOCATE(%s, r.request_uri) > 0 "
+            "OR (a.classification_status = 'CLASSIFIED' AND LOCATE(%s, a.attack_type) > 0))"
+        )
+        parameters.extend([search] * 5)
+
+    query = LOG_EVENTS_SQL
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    rows = read_log_events(query + " ORDER BY r.id DESC LIMIT %s", (*parameters, limit + 1))
+    items = rows[:limit]
+    return {
+        "items": items,
+        "next_before": items[-1]["id"] if len(rows) > limit else None,
+    }
+
+
+
+@app.get("/soc/demo")
+def read_soc_demo():
+    from api.soc_demo import list_events
+
+    return list_events()
+
+
+@app.post("/soc/demo")
+def create_soc_demo(payload: dict, request: Request):
+    from api.soc_demo import SCENARIOS, VARIANTS, add_event
+
+    if request.headers.get("origin") not in ("http://localhost:8081", "http://127.0.0.1:8081"):
+        raise HTTPException(403, "DEMO_ORIGIN_NOT_ALLOWED")
+    scenario = payload.get("scenario")
+    if not isinstance(scenario, str) or scenario not in SCENARIOS:
+        raise HTTPException(422, "UNKNOWN_DEMO_SCENARIO")
+    variant = payload.get("variant")
+    if variant is not None and (not isinstance(variant, str) or variant not in VARIANTS[scenario]):
+        raise HTTPException(422, "UNKNOWN_DEMO_VARIANT")
+    return add_event(scenario, variant)
+
+
+@app.get("/soc/demo/variants")
+def read_soc_demo_variants():
+    from api.soc_demo import VARIANTS
+
+    return VARIANTS
+
+
+@app.post("/soc/chat")
+def ask_soc_chat(payload: dict, request: Request):
+    from pydantic import ValidationError
+    from api.soc_chat import ALLOWED_ORIGINS, ChatRequest, event_context, generate_answer, require_gemini
+
+    if request.headers.get("origin") not in ALLOWED_ORIGINS:
+        raise HTTPException(403, "CHAT_ORIGIN_NOT_ALLOWED")
+    try:
+        chat = ChatRequest.model_validate(payload)
+    except ValidationError as exc:
+        raise HTTPException(422, "INVALID_CHAT_REQUEST") from exc
+
+    config = require_gemini()
+    if isinstance(chat.event_id, str):
+        from api.demo_guidance import guidance_for
+        from api.soc_demo import find_event
+
+        event = find_event(chat.event_id)
+        if event is None:
+            raise HTTPException(404, "EVENT_NOT_FOUND")
+        context = {
+            "simulation": True,
+            "event": {**event_context(event), "demo_variant": event.get("demo_variant")},
+            "defensive_guidance": guidance_for(event),
+        }
+    elif chat.event_id is not None:
+        events = read_log_events(LOG_EVENTS_SQL + " WHERE r.id = %s LIMIT 1", (chat.event_id,))
+        if not events:
+            raise HTTPException(404, "EVENT_NOT_FOUND")
+        context = {"event": event_context(events[0])}
+    else:
+        context = {"statistics": get_stats(), "recent_events": [event_context(event) for event in get_live_logs()]}
+    return {"answer": generate_answer(config, chat, context)}
+
 
 @app.post("/analyze", response_model=AnalysisResponse)
 def analyze(data: PayloadRequest):

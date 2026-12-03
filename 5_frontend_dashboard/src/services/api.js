@@ -107,6 +107,15 @@ function validateLog(log) {
       { code: "INVALID_RESPONSE" },
     );
   }
+
+  if (log.demo_guidance !== undefined && (
+    !Array.isArray(log.demo_guidance) ||
+    log.demo_guidance.some((step) => !Array.isArray(step) || step.length !== 2 || step.some((part) => typeof part !== "string"))
+  )) {
+    throw new DashboardApiError("API log trả về hướng dẫn mô phỏng không hợp lệ.", {
+      code: "INVALID_RESPONSE",
+    });
+  }
 }
 
 function validateLogs(data) {
@@ -169,5 +178,69 @@ async function get(path, validate) {
 }
 
 export const fetchDashboardStats = () => get("/stats", validateStats);
+export const fetchPipelineStatus = () => get("/soc/pipeline-status", (data) => data);
 
-export const fetchLiveLogs = () => get("/logs/live", validateLogs);
+export const fetchLiveLogs = (scope = "all") =>
+  get(scope === "all" ? "/logs/live" : "/logs/live?scope=" + encodeURIComponent(scope), validateLogs);
+export const fetchDemoLogs = () => get("/soc/demo", validateLogs);
+export const fetchDemoVariants = () => get("/soc/demo/variants", (data) => data);
+export const fetchWebsites = () => get("/soc/websites", (data) => data);
+export const fetchWebsiteEvents = (id, kind, before) => {
+  const query = new URLSearchParams({ kind });
+  if (before !== null) query.set("before", before);
+  return get(`/soc/websites/${encodeURIComponent(id)}/events?${query}`, (data) => data);
+};
+
+export async function createWebsite(name, host) {
+  const { data } = await axios.post(API_BASE_URL + "/soc/websites", { name, host }, { timeout: REQUEST_TIMEOUT_MS });
+  return data;
+}
+
+export async function renewWebsiteToken(id) {
+  const { data } = await axios.post(API_BASE_URL + `/soc/websites/${encodeURIComponent(id)}/token`, null, { timeout: REQUEST_TIMEOUT_MS });
+  return data.token;
+}
+
+export async function importWebsiteLogs(id, file) {
+  const { data } = await axios.post(API_BASE_URL + `/soc/websites/${encodeURIComponent(id)}/import`, file, {
+    headers: { "Content-Type": "text/plain" },
+    timeout: 60000,
+  });
+  return data;
+}
+
+export const websiteLogEndpoint = (id) => API_BASE_URL + `/soc/websites/${encodeURIComponent(id)}/logs`;
+
+export async function createDemoEvent(scenario, variant) {
+  const { data } = await axios.post(API_BASE_URL + "/soc/demo", { scenario, variant }, { timeout: REQUEST_TIMEOUT_MS });
+  validateLog(data);
+  return data;
+}
+
+export async function askGemini(question, eventId, previousQuestions) {
+  const { data } = await axios.post(API_BASE_URL + "/soc/chat", {
+    question,
+    event_id: eventId,
+    previous_questions: previousQuestions,
+  }, { timeout: 26000 });
+  if (typeof data?.answer !== "string" || !data.answer.trim()) {
+    throw new DashboardApiError("Gemini trả về câu trả lời không hợp lệ.");
+  }
+  return data.answer;
+}
+
+
+export function fetchLogHistory({ before, search, period, status, highRisk, scope }) {
+  const query = new URLSearchParams({ q: search, period, status });
+  if (before !== null) query.set("before", before);
+  if (highRisk) query.set("high_risk", "true");
+  if (scope) query.set("scope", scope);
+  return get("/logs/history?" + query, (page) => {
+    if (!page || (page.next_before !== null && !/^[1-9]\d*$/.test(page.next_before))) {
+      throw new DashboardApiError("API trả về con trỏ phân trang không hợp lệ.", {
+        code: "INVALID_RESPONSE",
+      });
+    }
+    return { items: validateLogs(page.items), next_before: page.next_before };
+  });
+}

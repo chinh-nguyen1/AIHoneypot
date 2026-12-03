@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
 
-    $message = "<div style='color:green;'>Đăng ký tài khoản thành công! <a href='login.php'>Đăng nhập ngay</a></div>";
+    $message = 'Đăng ký tài khoản thành công!';
 }
 ?>
 <!DOCTYPE html>
@@ -18,18 +18,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>TechStore - Đăng Ký Tài Khoản</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="store.css">
 </head>
-<body style="font-family: Arial; padding: 50px; background: #f8f9fa;">
-    <div style="max-width: 400px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-        <h2>Tạo Tài Khoản TechStore</h2>
-        <?= $message ?>
-        <form method="POST">
-            <p><input type="text" name="fullname" placeholder="Họ và tên" style="width: 100%; padding: 10px; box-sizing: border-box;" required></p>
-            <p><input type="email" name="email" placeholder="Địa chỉ Email" style="width: 100%; padding: 10px; box-sizing: border-box;" required></p>
-            <p><input type="password" name="password" placeholder="Mật khẩu" style="width: 100%; padding: 10px; box-sizing: border-box;" required></p>
-            <button type="submit" style="width: 100%; padding: 10px; background: #28a745; color: #fff; border: none; border-radius: 4px; font-weight: bold;">Đăng ký</button>
-        </form>
-        <p style="text-align: center; font-size: 14px;"><a href="login.php">Đã có tài khoản? Đăng nhập</a></p>
-    </div>
+<body class="store">
+    <?php require __DIR__ . '/../config/store_header.php'; ?>
+    <main class="store-container">
+        <div class="store-panel store-form-panel">
+            <h1>Tạo tài khoản TechStore</h1>
+            <?php if ($message !== ''): ?><p class="store-notice" role="status"><?= $message ?> <a href="login.php">Đăng nhập ngay</a></p><?php endif; ?>
+            <form method="POST" class="store-fields">
+                <label for="fullname">Họ và tên</label>
+                <input id="fullname" type="text" name="fullname" autocomplete="name" required>
+                <label for="email">Địa chỉ email</label>
+                <input id="email" type="email" name="email" autocomplete="email" required>
+                <label for="password">Mật khẩu</label>
+                <input id="password" type="password" name="password" autocomplete="new-password" required>
+                <button type="submit">Đăng ký</button>
+            </form>
+            <p class="store-form-links">Đã có tài khoản? <a href="login.php">Đăng nhập</a></p>
+        </div>
+    </main>
+    <?php require __DIR__ . '/../config/store_footer.php'; ?>
 </body>
 </html>

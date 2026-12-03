@@ -13,21 +13,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sql = "SELECT * FROM raw_logs WHERE raw_payload = '$username'";
     $result = $conn->query($sql);
     
-    $message = "<div style='color:red;'>Tài khoản hoặc mật khẩu không chính xác!</div>";
+    $message = 'Tài khoản hoặc mật khẩu không chính xác.';
 }
 ?>
 <!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="UTF-8"><title>TechStore - Đăng nhập</title></head>
-<body style="font-family:Arial; padding:50px; background:#f8f9fa;">
-    <div style="max-width:380px; margin:0 auto; background:#fff; padding:25px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1);">
-        <h2>TechStore Login</h2>
-        <?= $message ?>
-        <form method="POST">
-            <p><input type="text" name="username" placeholder="Tên đăng nhập / Email" style="width:100%; padding:10px; box-sizing:border-box;" required></p>
-            <p><input type="password" name="password" placeholder="Mật khẩu" style="width:100%; padding:10px; box-sizing:border-box;" required></p>
-            <button type="submit" style="width:100%; padding:10px; background:#007bff; color:#fff; border:none; border-radius:4px; font-weight:bold;">Đăng nhập</button>
-        </form>
-    </div>
+<head><meta charset="UTF-8"><title>TechStore - Đăng nhập</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="store.css">
+</head>
+<body class="store">
+    <?php require __DIR__ . '/../config/store_header.php'; ?>
+    <main class="store-container">
+        <div class="store-panel store-form-panel">
+            <h1>Đăng nhập TechStore</h1>
+            <?php if ($message !== ''): ?><p class="store-notice store-notice--error" role="alert"><?= $message ?></p><?php endif; ?>
+            <form method="POST" class="store-fields">
+                <label for="username">Tên đăng nhập hoặc email</label>
+                <input id="username" type="text" name="username" autocomplete="username" required>
+                <label for="password">Mật khẩu</label>
+                <input id="password" type="password" name="password" autocomplete="current-password" required>
+                <button type="submit">Đăng nhập</button>
+            </form>
+            <p class="store-form-links">Chưa có tài khoản? <a href="register.php">Đăng ký ngay</a></p>
+        </div>
+    </main>
+    <?php require __DIR__ . '/../config/store_footer.php'; ?>
 </body>
 </html>

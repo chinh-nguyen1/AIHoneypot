@@ -1,0 +1,24 @@
+volumes:
+  pipeline_state:
+    name: ${MYSQL_DATA_VOLUME_NAME:-mysql_data}_pipeline_state
+
+services:
+  database:
+    ports: !reset []
+  decoy_web:
+    ports: !override
+      - "127.0.0.1:8083:80"
+  ai_engine:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+  frontend_dashboard:
+    ports: !override
+      - "127.0.0.1:3000:80"
+      - "127.0.0.1:8081:80"
+  log_pipeline:
+    environment:
+      PIPELINE_BOOTSTRAP_NEW: "1"
+  attacker_console:
+    profiles: ["manual-pentest"]
+  pentest_agent:
+    profiles: ["manual-pentest"]

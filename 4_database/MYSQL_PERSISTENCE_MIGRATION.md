@@ -106,7 +106,7 @@ docker cp honeypot_db:/tmp/ai_webhoneypot_db.sql <DUONG_DAN_BACKUP_AN_TOAN>
 Đảm bảo lệnh hoàn tất, file dump có kích thước hợp lý và có thể đọc/kiểm tra
 được trước khi tiếp tục. Bảo vệ file backup như dữ liệu nhạy cảm. Không đặt
 backup trong Git repository; không ghi mật khẩu thật vào tài liệu, script,
-shell command hoặc `.env.example`.
+shell command hoặc tệp cấu hình được Git theo dõi.
 
 ## 4. Giữ volume cũ hoặc chuyển sang named volume
 

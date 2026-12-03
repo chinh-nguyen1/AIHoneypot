@@ -27,6 +27,9 @@ class _FastAPI:
     def add_middleware(self, *args, **kwargs):
         return None
 
+    def include_router(self, router):
+        return None
+
     def get(self, *args, **kwargs):
         return lambda function: function
 
@@ -55,7 +58,9 @@ def _load_main(
     fastapi = _module(
         "fastapi",
         FastAPI=_FastAPI,
+        Query=lambda **kwargs: None,
         HTTPException=_HTTPException,
+        Request=object,
     )
     cors_module = _module("fastapi.middleware.cors", CORSMiddleware=object())
     middleware_module = _module("fastapi.middleware")
@@ -102,6 +107,7 @@ def _load_main(
         "mysql.connector": connector,
         "api": api,
         "api.schemas": schemas,
+        "api.websites": _module("api.websites", router=object()),
         "api.database_config": database_config,
         "api.model_loader": model_loader,
     }

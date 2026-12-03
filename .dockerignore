@@ -1,6 +1,10 @@
 
 .git
+.env
+.env.*
+1_decoy_web/logs/*.log
 **/.venv*
 **/node_modules
 **/__pycache__
 **/*.pyc
+desktop/
