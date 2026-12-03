@@ -47,7 +47,7 @@ function openApp(page) {
 function openPage(page) {
   displayedPage = page;
   if (!servicesReady) return openApp(page);
-  window.loadURL(page.href).catch((error) => {
+  window.loadURL(page.href, { extraHeaders: "Cache-Control: no-cache\n" }).catch((error) => {
     // Switching pages while a load is in progress cancels the old request.
     if (error.code !== "ERR_ABORTED" && displayedPage === page && !window.isDestroyed()) {
       dialog.showMessageBox(window, {
