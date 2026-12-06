@@ -216,7 +216,7 @@ export default function App() {
             <dl>
               <div><dt>{t("Sự kiện bảo mật gần nhất")}</dt><dd>{logsState.data ? recent.length : "—"}</dd></div>
               <div><dt>{t("Rủi ro cao trong danh sách")}</dt><dd>{logsState.data ? highRiskCount : "—"}</dd></div>
-              <div><dt>{t("Nguồn phân tích")}</dt><dd>AI Engine</dd></div>
+              <div><dt>{t("Nguồn phân tích")}</dt><dd>{t("Lõi phân tích AI")}</dd></div>
             </dl>
             <a href="#events">{t("Xem nhật ký ")}<span aria-hidden="true">→</span></a>
           </section>

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createDemoEvent, fetchDemoLogs, fetchDemoVariants } from "../services/api";
 import LanguageSwitch from "./LanguageSwitch";
 import { dashboardSection } from "../services/connections";
-const scenarios = [["SQLi", "SQL Injection"], ["XSS", "Cross-site scripting (XSS)"], ["CmdI", "Command Injection"], ["PathTraversal", "Path Traversal"]];
+const scenarios = [["SQLi", "Chèn lệnh SQL (SQLi)"], ["XSS", "Chèn mã vào trang web (XSS)"], ["CmdI", "Chèn lệnh hệ thống (CmdI)"], ["PathTraversal", "Duyệt đường dẫn (PathTraversal)"]];
 export default function DemoConsole() {
   const { language } = useI18n();
   const pending = useRef(false);
@@ -76,7 +76,7 @@ export default function DemoConsole() {
         {historyError && <p role="alert">{t("Chưa tải được nhật ký. Tải lại trang để thử lại.")}</p>}
         {events.length > 0 && <dl>
           {events.map(event => <div key={event.id}>
-              <dt>#{event.id} · {scenarios.find(([id]) => id === event.attack_type)?.[1] ?? event.attack_type}
+              <dt>#{event.id} · {t(scenarios.find(([id]) => id === event.attack_type)?.[1] ?? event.attack_type)}
                 {event.demo_variant && " · " + t(event.demo_variant)}
               </dt>
               <dd>{event.risk_score}/10</dd>

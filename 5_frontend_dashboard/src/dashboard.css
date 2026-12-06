@@ -431,6 +431,11 @@ a { color: inherit; }
 .soc-website-form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0; }
 .soc-websites label { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: 13px; }
 .soc-website-form label { flex: 1 1 190px; }
+.soc-file-picker { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 0; min-width: 0; }
+.soc-file-picker input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.soc-file-picker:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.soc-file-picker-button { flex: none; padding: 7px 12px; border: 1px solid var(--line); border-radius: 7px; background: #0e1726; color: var(--text); }
+.soc-file-picker-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 .soc-website-select { max-width: 420px; }
 .soc-website-source { padding: 16px 0; margin-top: 16px; border-block: 1px solid var(--line); }
 .soc-website-source h3 { margin: 0; }

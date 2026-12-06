@@ -293,5 +293,16 @@
   "sự kiện chưa phân loại.": "unclassified events.",
   "sự kiện cần xem xét.": "events requiring review.",
   "Chưa tải được thống kê. Bạn có thể bấm Làm mới ở Tổng quan rồi hỏi lại.": "Statistics are unavailable. Select Refresh in Overview and ask again.",
-  "Mình hỗ trợ xem tổng quan, tìm sự kiện gần nhất theo mã và gợi ý cách xử lý SQL Injection, XSS, Command Injection hoặc Path Traversal. Bạn có thể hỏi “Xử lý XSS thế nào?” hoặc nhập mã, ví dụ “Sự kiện #12”.": "I can summarize the dashboard, look up recent events by ID and suggest responses to SQL Injection, XSS, Command Injection or Path Traversal. Ask 'How should I respond to XSS?' or enter an ID such as 'Event #12'."
+  "Mình hỗ trợ xem tổng quan, tìm sự kiện gần nhất theo mã và gợi ý cách xử lý SQL Injection, XSS, Command Injection hoặc Path Traversal. Bạn có thể hỏi “Xử lý XSS thế nào?” hoặc nhập mã, ví dụ “Sự kiện #12”.": "I can summarize the dashboard, look up recent events by ID and suggest responses to SQL Injection, XSS, Command Injection or Path Traversal. Ask 'How should I respond to XSS?' or enter an ID such as 'Event #12'.",
+  "Tấn công chèn lệnh": "Command Injection",
+  "Duyệt đường dẫn": "Path Traversal",
+  "Chèn lệnh SQL (SQLi)": "SQL Injection (SQLi)",
+  "Chèn mã vào trang web (XSS)": "Cross-site scripting (XSS)",
+  "Chèn lệnh hệ thống (CmdI)": "Command Injection (CmdI)",
+  "Duyệt đường dẫn (PathTraversal)": "Path Traversal (PathTraversal)",
+  "Phân tích tại máy": "Local analysis",
+  "Gemini trên đám mây": "Cloud Gemini",
+  "Lõi phân tích AI": "AI analysis engine",
+  "Chọn tệp": "Choose file",
+  "Chưa chọn tệp": "No file selected"
 }

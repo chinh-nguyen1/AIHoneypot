@@ -18,6 +18,10 @@ function classification(log) {
   if (log.event_kind === "ACCESS" && log.classification_status === "UNCLASSIFIED") return t("Lượt truy cập");
   return log.classification_status === "UNCLASSIFIED" ? t("Chưa phân loại") : log.attack_type || t("Phân loại không khả dụng");
 }
+function analysisSource(source) {
+  const description = { Local_ML: "Phân tích tại máy", Cloud_Gemini_LLM: "Gemini trên đám mây" }[source];
+  return description ? t(description) + " (" + source + ")" : t(source);
+}
 function csvCell(value) {
   const text = String(value ?? "");
   const safeText = /^\s*[=+\-@]|^[\t\r\n]/.test(text) ? "'" + text : text;
@@ -50,7 +54,7 @@ function EventDetails({
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
   }, []);
-  const fields = [[t("Địa chỉ IP nguồn"), event.client_ip], [t("Phương thức"), event.http_method], [t("Đường dẫn"), event.request_uri], [t("Thời gian ghi nhận"), event.created_at], [t("Phân loại"), classification(event)], ...(event.demo_variant ? [[t("Biến thể mô phỏng"), t(event.demo_variant)]] : []), [t("Nguồn AI"), t(event.ai_source)], [t("Điểm rủi ro"), event.risk_score === null ? null : event.risk_score + "/10"], [t("Độ tin cậy"), event.confidence_score === null ? null : (event.confidence_score * 100).toFixed(1) + "%"]];
+  const fields = [[t("Địa chỉ IP nguồn"), event.client_ip], [t("Phương thức"), event.http_method], [t("Đường dẫn"), event.request_uri], [t("Thời gian ghi nhận"), event.created_at], [t("Phân loại"), classification(event)], ...(event.demo_variant ? [[t("Biến thể mô phỏng"), t(event.demo_variant)]] : []), [t("Nguồn AI"), analysisSource(event.ai_source)], [t("Điểm rủi ro"), event.risk_score === null ? null : event.risk_score + "/10"], [t("Độ tin cậy"), event.confidence_score === null ? null : (event.confidence_score * 100).toFixed(1) + "%"]];
   return <dialog ref={dialog} className="soc-dialog" aria-labelledby="event-detail-title" onClose={onClose}>
       <form method="dialog" className="soc-panel-heading">
         <h2 id="event-detail-title">{t("Chi tiết sự kiện #")}{event.id}</h2>

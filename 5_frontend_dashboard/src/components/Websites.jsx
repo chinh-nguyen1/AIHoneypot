@@ -30,6 +30,7 @@ function WebsiteLogs({
     notice: ""
   });
   const [revision, setRevision] = useState(0);
+  const [fileName, setFileName] = useState("");
   const before = pages.at(-1);
   useEffect(() => {
     let active = true;
@@ -107,8 +108,14 @@ function WebsiteLogs({
   return <>
       <div className="soc-website-source">
         <h3>{website.name} <small>{website.host}</small></h3>
-        <form className="soc-website-form" onSubmit={upload}>
-          <label>{t("Tệp access log Nginx hoặc Apache")}<input name="access-log" type="file" accept=".log,.txt,text/plain" required /></label>
+        <form className="soc-website-form" onSubmit={upload} onReset={() => setFileName("")}>
+          <label>{t("Tệp access log Nginx hoặc Apache")}
+            <span className="soc-file-picker">
+              <input name="access-log" type="file" accept=".log,.txt,text/plain" required aria-label={t("Tệp access log Nginx hoặc Apache")} onChange={event => setFileName(event.target.files?.[0]?.name ?? "")} />
+              <span className="soc-file-picker-button">{t("Chọn tệp")}</span>
+              <span className="soc-file-picker-name" aria-live="polite">{fileName || t("Chưa chọn tệp")}</span>
+            </span>
+          </label>
           <button className="soc-primary" disabled={action.busy}>{t("Nhập log")}</button>
         </form>
         <details className="soc-website-connection" open={token ? true : undefined}>

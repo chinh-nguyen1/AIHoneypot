@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import LanguageSwitch from "../components/LanguageSwitch";
 import OverviewCards from "../components/OverviewCards";
 import EventGuidance from "../components/EventGuidance";
+import LiveLogTable from "../components/LiveLogTable";
 import { answerSocQuestion } from "../services/socChat";
 import { LANGUAGE_KEY, getLanguage, getLocale, setLanguage, translate } from ".";
 import messages from "./messages.json";
@@ -85,4 +86,26 @@ test("built-in SOC answers support English queries and keep real/demo provenance
   expect(answerSocQuestion("Event #12", data, undefined, "en").text).toContain("Event #12 · SQL Injection. Risk score 9/10.");
   expect(answerSocQuestion("Event DEMO-007", data, undefined, "en").text).toContain("Simulated event #DEMO-007 · XSS · Stored XSS");
   expect(answerSocQuestion("How should I respond to XSS?", data, undefined, "en").tips[0]).toContain("Encode output");
+});
+
+test("Vietnamese event details explain analysis sources while retaining the source code", () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  const event = { id: "12", attack_type: "SQLi", classification_status: "CLASSIFIED", risk_score: 9,
+    ai_source: "Local_ML", request_uri: "/search.php", created_at: "2026-12-06T09:00:00", confidence_score: 1 };
+  const originalEvidence = JSON.stringify(event);
+  try {
+    act(() => root.render(<LiveLogTable logs={[event]} />));
+    act(() => host.querySelector('button[aria-label="Xem chi tiết sự kiện 12"]').click());
+    expect(host.querySelector("dialog").textContent).toContain("Phân tích tại máy (Local_ML)");
+    act(() => setLanguage("en"));
+    expect(host.querySelector("dialog").textContent).toContain("Local analysis (Local_ML)");
+    expect(JSON.stringify(event)).toBe(originalEvidence);
+  } finally {
+    act(() => root.unmount());
+    if (originalShowModal) HTMLDialogElement.prototype.showModal = originalShowModal;
+    else delete HTMLDialogElement.prototype.showModal;
+  }
 });

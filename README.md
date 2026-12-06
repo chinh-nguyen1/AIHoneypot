@@ -25,6 +25,8 @@ docker compose -f docker-compose.yml -f compose.demo.yml up -d --build database 
 
 Một bộ cài mới tự tạo checkpoint khi trạng thái thu log còn trống. Đợi Dashboard báo **Bộ thu log đang chạy**. Nếu bộ thu log báo lỗi, kiểm tra bằng `docker compose -f docker-compose.yml -f compose.demo.yml logs --tail 30 log_pipeline`.
 
+Lỗi `SOURCE_MISMATCH` do Docker Desktop đổi device ID của ổ log có cơ chế khôi phục có kiểm chứng trong bản demo. Xem [điều kiện và hướng dẫn khôi phục](docs/PIPELINE_RECOVERY.md). Không xóa checkpoint hoặc volume để xử lý lỗi này.
+
 Gemini và email cần cấu hình riêng trong `.env`. Phân loại cục bộ và demo dùng được với cấu hình mẫu sau khi thay mật khẩu. Nếu chuyển một bản cài đã có dữ liệu, giữ nguyên cấu hình volume, tệp log và checkpoint của nó.
 
 ## Mã nguồn

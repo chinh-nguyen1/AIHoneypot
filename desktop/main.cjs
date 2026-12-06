@@ -66,6 +66,7 @@ function openPage(page) {
         type: "warning",
         title: "AIHoneypot SOC Dashboard",
         message: "Không kết nối được tới dịch vụ SOC đã chọn.",
+        buttons: ["Đóng"],
         detail: connectionMode === "ssh" ? "Nhấn Ctrl+R để app kết nối lại SSH." : "Nhấn Ctrl+R để app kiểm tra Docker và thử lại.",
       });
     }

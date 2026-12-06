@@ -18,6 +18,11 @@ services:
   log_pipeline:
     environment:
       PIPELINE_BOOTSTRAP_NEW: "1"
+      # Docker Desktop can reassign the bind mount's device ID on restart.
+      # Recover only after full byte/Inbox verification; rotation still fails closed.
+      PIPELINE_RECOVER_REMOUNT: "1"
+      PIPELINE_RECOVERY_DIRECTORY: /run/soc-health/recovery
+      PIPELINE_RECOVERY_START_OFFSET: ${PIPELINE_RECOVERY_START_OFFSET:-0}
   attacker_console:
     profiles: ["manual-pentest"]
   pentest_agent:

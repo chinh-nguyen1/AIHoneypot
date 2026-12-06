@@ -1,6 +1,7 @@
 """Initialize a new demo pipeline without replacing existing state."""
 
 import os
+import logging
 import time
 from pathlib import Path
 from urllib.error import URLError
@@ -21,5 +22,14 @@ if os.getenv("PIPELINE_BOOTSTRAP_NEW") == "1" and not Path(CHECKPOINT_FILE_PATH)
             pass
         time.sleep(1)
     bootstrap_state("from-start")
+
+if os.getenv("PIPELINE_RECOVER_REMOUNT") == "1":
+    from source_recovery import recover_source_remount
+    result = recover_source_remount(
+        apply=True, backup_directory=os.getenv("PIPELINE_RECOVERY_DIRECTORY"),
+        source_start_offset=int(os.getenv("PIPELINE_RECOVERY_START_OFFSET", "0")),
+    )
+    if result.changed:
+        logging.warning("Verified Docker remount recovery: %s", result)
 
 os.execvpe("python", ["python", "log_watcher.py"], os.environ)

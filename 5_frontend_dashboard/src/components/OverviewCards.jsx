@@ -61,7 +61,7 @@ export default function OverviewCards({
   if (!stats && !demoCounts) {
     return <StatusMessage>{t("Chưa có dữ liệu thống kê.")}</StatusMessage>;
   }
-  const attacks = [[t("Tấn công SQL Injection"), "SQLi"], [t("Tấn công XSS"), "XSS"], ["Command Injection", "CmdI"], ["Path Traversal", "PathTraversal"]];
+  const attacks = [[t("Tấn công SQL Injection"), "SQLi"], [t("Tấn công XSS"), "XSS"], [t("Tấn công chèn lệnh"), "CmdI"], [t("Duyệt đường dẫn"), "PathTraversal"]];
   const demoTotal = demoCounts ? Object.values(demoCounts).reduce((sum, count) => sum + count, 0) : null;
   return <section aria-label={t("Thống kê tổng quan")}>
       {error && <StatusMessage error>{t("Không thể cập nhật thống kê: ")}{t(error)}{stats && t(" Đang hiển thị số liệu lần tải thành công trước đó.")}
