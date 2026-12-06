@@ -691,7 +691,11 @@ def persist_analysis(
         print(f"[+] [{attack_type}] Bắt log từ IP {client_ip} | Risk: {risk_score}")
 
     # Alerting is intentionally not transactional; a retry may send it again.
-    if analysis.classification_status == "CLASSIFIED" and risk_score >= 8:
+    # Path Traversal is email-eligible at its existing score (7/10). This
+    # notification policy is separate from the high-risk pentest payload set.
+    if analysis.classification_status == "CLASSIFIED" and (
+        risk_score >= 8 or attack_type == "PathTraversal"
+    ):
         send_email_alert(client_ip, attack_type, risk_score, decoded)
 
     connection = None

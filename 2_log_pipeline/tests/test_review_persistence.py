@@ -197,6 +197,92 @@ class ReviewPersistenceTests(unittest.TestCase):
                 self.assertIsNone(analysis.attack_type)
                 self.assertIsNone(analysis.risk_score)
 
+    def test_path_traversal_sends_email_without_promoting_risk_or_pentest_payload(self):
+        connection = mock.Mock()
+        analysis = self.analysis(
+            "CLASSIFIED",
+            confidence=0.97,
+            attack_type="PathTraversal",
+            risk_score=7,
+            recommendation="Restrict file access to the allowed directory.",
+        )
+
+        result, cursor, alert = self.persist(analysis, connection)
+
+        self.assertEqual(result.status, pipeline_main.DatabasePersistenceStatus.DB_SUCCESS)
+        self.assertEqual(cursor.execute.call_count, 2)
+        raw_sql, _ = cursor.execute.call_args_list[0].args
+        outcome_sql, outcome_parameters = cursor.execute.call_args_list[1].args
+        self.assertIn("INSERT INTO raw_logs", raw_sql)
+        self.assertIn("INSERT INTO ai_labels", outcome_sql)
+        self.assertEqual(outcome_parameters[2], "PathTraversal")
+        self.assertEqual(outcome_parameters[4], 7)
+        self.assertNotIn(
+            "INSERT INTO pentest_payloads",
+            " ".join(call.args[0] for call in cursor.execute.call_args_list),
+        )
+        alert.assert_called_once_with(
+            self.event.source_ip,
+            "PathTraversal",
+            7,
+            pipeline_main.payload_for_ai(self.event),
+        )
+        connection.commit.assert_called_once()
+
+    def test_normal_access_still_persists_without_email_or_pentest_payload(self):
+        connection = mock.Mock()
+        analysis = self.analysis(
+            "CLASSIFIED",
+            confidence=0.96,
+            attack_type="Normal",
+            risk_score=1,
+        )
+
+        result, cursor, alert = self.persist(analysis, connection)
+
+        self.assertEqual(result.status, pipeline_main.DatabasePersistenceStatus.DB_SUCCESS)
+        self.assertEqual(cursor.execute.call_count, 2)
+        _, outcome_parameters = cursor.execute.call_args_list[1].args
+        self.assertEqual(outcome_parameters[2], "Normal")
+        self.assertEqual(outcome_parameters[4], 1)
+        alert.assert_not_called()
+        connection.commit.assert_called_once()
+
+    def test_existing_path_traversal_with_no_pentest_payload_is_not_resent_or_rewritten(self):
+        connection = mock.Mock()
+        cursor = connection.cursor.return_value
+        cursor.fetchone.side_effect = [
+            (
+                77,
+                self.ingestion_key.encode("utf-8"),
+                hashlib.sha256(self.raw_bytes).digest(),
+            ),
+            (0,),
+        ]
+        cursor.fetchall.return_value = [
+            ("CLASSIFIED", None, "PathTraversal", 0.97, 7, "Local_ML", "Existing path guidance.")
+        ]
+        with mock.patch.object(
+            pipeline_main.mysql.connector, "connect", return_value=connection
+        ) as connect, mock.patch.dict(
+            os.environ, {"MYSQL_PASSWORD": "test-only-password"}
+        ), mock.patch.object(pipeline_main, "send_email_alert") as alert:
+            result = pipeline_main.persist_analysis(
+                self.event,
+                self.analysis("CLASSIFIED", confidence=0.97, attack_type="PathTraversal", risk_score=7),
+                inbox_event=self.inbox_event,
+            )
+
+        self.assertTrue(result.already_persisted)
+        self.assertEqual(result.log_id, 77)
+        self.assertEqual(result.recommendation, "Existing path guidance.")
+        self.assertEqual(cursor.execute.call_count, 3)
+        self.assertIn("SELECT COUNT(*) FROM pentest_payloads", cursor.execute.call_args_list[-1].args[0])
+        self.assertTrue(all(call.args[0].startswith("SELECT") for call in cursor.execute.call_args_list))
+        connect.assert_called_once()
+        connection.commit.assert_not_called()
+        alert.assert_not_called()
+
     def test_database_failure_does_not_confirm_review_persistence(self):
         connection = mock.Mock()
         cursor = connection.cursor.return_value

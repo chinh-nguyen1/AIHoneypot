@@ -93,6 +93,7 @@ Phản hồi: `source`, `classification_status` (CLASSIFIED hoặc NEEDS_REVIEW)
 
 - **UNCLASSIFIED (chưa phân loại)** nghĩa là hệ thống chưa đủ chắc chắn hoặc chưa có kết quả. Điều này KHÔNG có nghĩa là an toàn. Dùng mục Lượt truy cập để xem yêu cầu đã được hệ thống ghi nhận là truy cập thông thường.
 - **risk_score** cố định theo loại tấn công: SQLi 9, XSS 8, CmdI 10, PathTraversal 7.
+- **Email cảnh báo** trong luồng thu log TechStore: sự kiện đã `CLASSIFIED` và có rủi ro từ 8/10 trở lên **hoặc** có nhãn `PathTraversal`. Path Traversal vẫn giữ điểm 7/10 và cũng gửi email. Lượt truy cập bình thường/`NEEDS_REVIEW` không đủ điều kiện; fixture mô phỏng và luồng Website riêng không gửi qua pipeline này. Bản cập nhật chỉ áp dụng khi xử lý sự kiện mới, không gửi lại email cho lịch sử đã xử lý.
 - **confidence_score**: với `recommendation` bắt đầu bằng "Signature rule" thì giá trị 1.0 chỉ là khớp mẫu luật, không phải xác suất. Với mô hình ML là xác suất. Với Gemini là con số do Gemini tự báo cáo, chưa hiệu chỉnh.
 - **ai_source**: `Local_ML` (luật hoặc mô hình cục bộ) hoặc `Cloud_Gemini_LLM` (khi tính năng Gemini được bật).
 - **recommendation** có dạng "Signature rule <mã luật>. <hướng xử lý>" hoặc "Escalated to Gemini. <hướng xử lý>". Hiển thị như văn bản thuần, KHÔNG chèn vào HTML bằng `innerHTML`.
