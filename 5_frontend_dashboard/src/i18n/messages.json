@@ -304,5 +304,17 @@
   "Gemini trên đám mây": "Cloud Gemini",
   "Lõi phân tích AI": "AI analysis engine",
   "Chọn tệp": "Choose file",
-  "Chưa chọn tệp": "No file selected"
+  "Chưa chọn tệp": "No file selected",
+  "Dịch vụ Gemini đang tạm thời quá tải. Hãy thử lại sau ít giây.": "Gemini is temporarily overloaded. Try again in a few seconds.",
+  "Máy chủ SOC không kết nối được tới dịch vụ Gemini. Hãy thử lại sau.": "The SOC server could not connect to Gemini. Try again later.",
+  "Gemini trả về dữ liệu không đúng định dạng. Bạn có thể thử lại.": "Gemini returned an unexpected response format. You can try again.",
+  "Gemini đã phản hồi nhưng chưa có nội dung trả lời. Hãy thử lại hoặc đặt câu hỏi ngắn hơn.": "Gemini responded without answer text. Try again or ask a shorter question.",
+  "Câu trả lời Gemini bị dừng vì đạt giới hạn sinh nội dung. Hãy rút gọn câu hỏi hoặc hỏi từng ý.": "Gemini stopped after reaching its output limit. Shorten the question or ask one part at a time.",
+  "Gemini không trả lời câu hỏi này do bộ lọc nội dung. Hãy đặt câu hỏi theo hướng phân tích và phòng thủ.": "Gemini did not answer because of its content filter. Ask about analysis and defensive response steps.",
+  "Dịch vụ Gemini hiện chưa trả lời được. Hãy thử lại sau.": "Gemini could not answer at this time. Try again later.",
+  "Câu hỏi hoặc mã sự kiện không hợp lệ. Hãy kiểm tra và gửi lại.": "The question or event ID is invalid. Check it and send again.",
+  "API SOC trả về câu trả lời không hợp lệ. Hãy thử lại.": "The SOC API returned an invalid answer. Try again.",
+  "Chưa nhận được phản hồi từ API SOC trong thời gian chờ. Kiểm tra dịch vụ SOC rồi thử lại.": "The SOC API did not respond before the timeout. Check the SOC service and try again.",
+  "Không kết nối được tới API SOC. Kiểm tra dịch vụ SOC và kết nối tới máy chủ rồi thử lại.": "The dashboard could not connect to the SOC API. Check the SOC service and server connection, then try again.",
+  "API SOC chưa xử lý được câu hỏi. Hãy thử lại sau hoặc kiểm tra dịch vụ SOC.": "The SOC API could not process the question. Try again later or check the SOC service."
 }

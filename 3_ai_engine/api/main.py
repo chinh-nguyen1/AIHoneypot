@@ -517,9 +517,9 @@ def ask_soc_chat(payload: dict, request: Request):
         events = read_log_events(LOG_EVENTS_SQL + " WHERE r.id = %s LIMIT 1", (chat.event_id,))
         if not events:
             raise HTTPException(404, "EVENT_NOT_FOUND")
-        context = {"event": event_context(events[0])}
+        context = {"simulation": False, "event": event_context(events[0])}
     else:
-        context = {"statistics": get_stats(), "recent_events": [event_context(event) for event in get_live_logs()]}
+        context = {"simulation": False, "statistics": get_stats(), "recent_events": [event_context(event) for event in get_live_logs()]}
     return {"answer": generate_answer(config, chat, context)}
 
 

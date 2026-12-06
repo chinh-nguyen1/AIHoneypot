@@ -12,6 +12,10 @@ Tài liệu này mô tả cách chạy hệ thống và dữ liệu mà giao di�
 
 Các bản dịch nằm trong `5_frontend_dashboard/src/i18n/`. `messages.json` chứa nhãn chung và `demoMessages.json` chứa tên/hướng dẫn của 12 biến thể mô phỏng. Khi thêm nội dung giao diện, dùng `translate`/`useI18n` và thêm bản dịch tương ứng; không dịch trực tiếp bằng cách sửa DOM.
 
+Trợ lý SOC phân biệt lỗi kết nối API của app, lỗi mạng từ server tới Gemini, lỗi cấu hình/quota, Gemini tạm bận, câu trả lời rỗng, bị chặn hoặc bị cắt do giới hạn đầu ra. Khi lỗi, câu trả lời dự phòng vẫn ghi rõ **Hướng dẫn có sẵn**, không gắn nhãn Gemini. Server thử lại tối đa một lần với lỗi mạng hoặc HTTP 500/502/503/504 trong ngân sách chờ 22 giây; mỗi lần gọi được tính vào giới hạn trợ lý. Không tự thử lại khi sai cấu hình, hết quota, timeout hoặc đầu ra không dùng được. Log chẩn đoán chỉ ghi loại lỗi/mã HTTP; không ghi key, câu hỏi, ngữ cảnh hay toàn bộ phản hồi từ nhà cung cấp. Dữ liệu sự kiện đã thu thập gửi `simulation: false`; fixture mô phỏng gửi `true`.
+
+Tham khảo chiến lược retry của [Gemini API](https://ai.google.dev/gemini-api/docs/troubleshooting#retry-strategy). Cơ chế này giảm lỗi tạm thời, không bảo đảm nhà cung cấp luôn sẵn sàng.
+
 Để cập nhật cả giao diện và ngôn ngữ trả lời SOC trên máy đang chạy:
 
 ```powershell

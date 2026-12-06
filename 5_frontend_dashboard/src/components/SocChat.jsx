@@ -12,8 +12,28 @@ const geminiErrors = {
   CHAT_LIMIT: "Đã đến giới hạn hỏi của trợ lý. Hãy thử lại sau.",
   GEMINI_QUOTA: "Gemini đã đến giới hạn sử dụng. Hãy thử lại sau.",
   GEMINI_TIMEOUT: "Gemini phản hồi quá lâu. Bạn có thể thử lại.",
+  GEMINI_BUSY: "Dịch vụ Gemini đang tạm thời quá tải. Hãy thử lại sau ít giây.",
+  GEMINI_NETWORK_ERROR: "Máy chủ SOC không kết nối được tới dịch vụ Gemini. Hãy thử lại sau.",
+  GEMINI_INVALID_RESPONSE: "Gemini trả về dữ liệu không đúng định dạng. Bạn có thể thử lại.",
+  GEMINI_EMPTY_RESPONSE: "Gemini đã phản hồi nhưng chưa có nội dung trả lời. Hãy thử lại hoặc đặt câu hỏi ngắn hơn.",
+  GEMINI_OUTPUT_LIMIT: "Câu trả lời Gemini bị dừng vì đạt giới hạn sinh nội dung. Hãy rút gọn câu hỏi hoặc hỏi từng ý.",
+  GEMINI_BLOCKED: "Gemini không trả lời câu hỏi này do bộ lọc nội dung. Hãy đặt câu hỏi theo hướng phân tích và phòng thủ.",
+  GEMINI_UNAVAILABLE: "Dịch vụ Gemini hiện chưa trả lời được. Hãy thử lại sau.",
+  INVALID_CHAT_REQUEST: "Câu hỏi hoặc mã sự kiện không hợp lệ. Hãy kiểm tra và gửi lại.",
   EVENT_NOT_FOUND: "Không tìm thấy sự kiện trong cơ sở dữ liệu."
 };
+function failureNotice(error) {
+  const notice = geminiErrors[error?.response?.data?.detail];
+  if (typeof notice === "string") return notice;
+  if (error?.name === "DashboardApiError") return "API SOC trả về câu trả lời không hợp lệ. Hãy thử lại.";
+  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+    return "Chưa nhận được phản hồi từ API SOC trong thời gian chờ. Kiểm tra dịch vụ SOC rồi thử lại.";
+  }
+  if (error?.code === "ERR_NETWORK" || (!error?.response && (error?.request || error?.isAxiosError))) {
+    return "Không kết nối được tới API SOC. Kiểm tra dịch vụ SOC và kết nối tới máy chủ rồi thử lại.";
+  }
+  return "API SOC chưa xử lý được câu hỏi. Hãy thử lại sau hoặc kiểm tra dịch vụ SOC.";
+}
 export default function SocChat({
   open,
   onClose,
@@ -78,7 +98,7 @@ export default function SocChat({
         text: t(geminiErrors[code]) + t(" Hãy chọn mã khác trong Nhật ký sự kiện.")
       } : {
         ...fallback,
-        notice: geminiErrors[code] ?? t("Tạm thời không kết nối được với Gemini."),
+        notice: failureNotice(error),
         source: t("Hướng dẫn có sẵn")
       };
     } finally {

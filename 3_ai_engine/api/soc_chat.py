@@ -1,4 +1,5 @@
 import json
+import logging
 import threading
 import time
 from collections import deque
@@ -8,7 +9,12 @@ import requests
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
-from api.llm_escalation import API_URL, _MODEL_RE, _clean
+from api.llm_escalation import API_URL, RETRY_STATUSES, _MODEL_RE, _clean
+
+logger = logging.getLogger(__name__)
+CHAT_TIMEOUT_SECONDS = 22.0  # Leave headroom within the frontend's 26-second timeout.
+RETRY_PAUSE_SECONDS = 1.0
+MIN_RETRY_WINDOW_SECONDS = 2.0
 
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=350)]
 EventId = Annotated[int, Field(gt=0, le=9223372036854775807)]
@@ -38,7 +44,10 @@ SYSTEM_PROMPT = (
     "Khi có demo_variant, dùng đúng tên biến thể và lấy defensive_guidance làm căn cứ cho khuyến nghị. "
     "Với câu hỏi về cách xử lý biến thể, ghi mã và tên biến thể, rồi nêu 2–3 bước có thứ tự: "
     "xác minh, khắc phục và kiểm tra kết quả. Nêu tiêu chí kiểm tra cụ thể nếu phù hợp với câu hỏi. "
-    "Điểm rủi ro mô phỏng là giá trị đặt sẵn. Không tự thêm bằng chứng, tác động đã xảy ra, "
+    "Chỉ khi simulation là true, điểm rủi ro mô phỏng mới là giá trị đặt sẵn. "
+    "Nếu simulation là false, đây là nhật ký thu thập, không phải fixture mô phỏng; gọi risk_score là điểm rủi ro phân tích. "
+    "Local_ML chỉ xác định nguồn phân tích tại máy, không cho biết riêng quy tắc hay mô hình đã gán nhãn. "
+    "Không tự thêm bằng chứng, tác động đã xảy ra, "
     "phiên bản phần mềm hoặc kết luận về hệ thống thật. "
     "Nếu thiếu dữ liệu, nói rõ thiếu gì. Chưa phân loại không có nghĩa là đã bị tấn công. "
     "Nhóm ACCESS là nhật ký truy cập; REVIEW là dấu hiệu cần xác minh; ATTACK là nhãn phân loại, chưa chứng minh sự cố. "
@@ -82,36 +91,94 @@ def reserve_request():
         _recent_calls.append(now)
 
 
+def _extract_answer(response):
+    """Classify unusable output without logging provider bodies or user data."""
+    try:
+        data = response.json()
+        if not isinstance(data, dict):
+            raise ValueError("Response must be an object")
+        feedback = data.get("promptFeedback") or {}
+        if isinstance(feedback, dict) and feedback.get("blockReason"):
+            logger.warning("SOC Gemini prompt was blocked")
+            raise HTTPException(502, "GEMINI_BLOCKED")
+        candidates = data.get("candidates")
+        if candidates == []:
+            logger.warning("SOC Gemini returned no answer candidates")
+            raise HTTPException(502, "GEMINI_EMPTY_RESPONSE")
+        candidate = candidates[0]
+        reason = candidate.get("finishReason")
+        if reason in {"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY"}:
+            logger.warning("SOC Gemini response was blocked")
+            raise HTTPException(502, "GEMINI_BLOCKED")
+        if reason == "MAX_TOKENS":
+            logger.warning("SOC Gemini reached the output limit")
+            raise HTTPException(502, "GEMINI_OUTPUT_LIMIT")
+        parts = (candidate.get("content") or {}).get("parts", [])
+        if not isinstance(parts, list):
+            raise ValueError("Response parts must be an array")
+        answer = "\n".join(part["text"] for part in parts
+                           if isinstance(part, dict) and isinstance(part.get("text"), str)
+                           and not part.get("thought")).strip()
+    except (KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
+        logger.warning("SOC Gemini returned an invalid response structure")
+        raise HTTPException(502, "GEMINI_INVALID_RESPONSE") from exc
+    if not answer:
+        logger.warning("SOC Gemini returned no visible answer text")
+        raise HTTPException(502, "GEMINI_EMPTY_RESPONSE")
+    return answer
+
+
 def generate_answer(config, chat, context):
     key, model = config
-    reserve_request()
-    try:
-        response = requests.post(
-            API_URL.format(model=model),
-            headers={"x-goog-api-key": key},
-            json={
-                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + LANGUAGE_INSTRUCTIONS[chat.language]}]},
-                "contents": [{"role": "user", "parts": [{"text": json.dumps({
-                    "question": chat.question,
-                    "previous_questions": chat.previous_questions,
-                    "dashboard": context,
-                }, default=str, ensure_ascii=False)}]}],
-                "generationConfig": {"maxOutputTokens": 1600},
-            },
-            timeout=(4, 18),
-        )
-        if response.status_code in (400, 401, 403, 404):
+    body = {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + LANGUAGE_INSTRUCTIONS[chat.language]}]},
+        "contents": [{"role": "user", "parts": [{"text": json.dumps({
+            "question": chat.question,
+            "previous_questions": chat.previous_questions,
+            "dashboard": context,
+        }, default=str, ensure_ascii=False)}]}],
+        "generationConfig": {"maxOutputTokens": 1600},
+    }
+    deadline = time.monotonic() + CHAT_TIMEOUT_SECONDS
+    for attempt in (1, 2):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise HTTPException(504, "GEMINI_TIMEOUT")
+        # Each actual provider call, including a retry, consumes the same budget.
+        reserve_request()
+        connect_timeout = min(4.0, remaining / 2)
+        try:
+            response = requests.post(
+                API_URL.format(model=model), headers={"x-goog-api-key": key},
+                json=body, timeout=(connect_timeout, min(18.0, remaining - connect_timeout)),
+                allow_redirects=False,
+            )
+        except requests.Timeout as exc:
+            logger.warning("SOC Gemini request timed out")
+            raise HTTPException(504, "GEMINI_TIMEOUT") from exc
+        except requests.RequestException as exc:
+            logger.warning("SOC Gemini network request failed (attempt %d)", attempt)
+            retry = attempt == 1 and deadline - time.monotonic() >= RETRY_PAUSE_SECONDS + MIN_RETRY_WINDOW_SECONDS
+            if retry:
+                time.sleep(RETRY_PAUSE_SECONDS)
+                continue
+            raise HTTPException(502, "GEMINI_NETWORK_ERROR") from exc
+        status = response.status_code
+        if status in RETRY_STATUSES:
+            logger.warning("SOC Gemini returned HTTP %d (attempt %d)", status, attempt)
+            if attempt == 1 and deadline - time.monotonic() >= RETRY_PAUSE_SECONDS + MIN_RETRY_WINDOW_SECONDS:
+                response.close()
+                time.sleep(RETRY_PAUSE_SECONDS)
+                continue
+            raise HTTPException(503, "GEMINI_BUSY")
+        if status in (400, 401, 403, 404):
+            logger.warning("SOC Gemini configuration rejected (HTTP %d)", status)
             raise HTTPException(502, "GEMINI_CONFIGURATION_ERROR")
-        if response.status_code == 429:
+        if status == 429:
+            logger.warning("SOC Gemini quota reached")
             raise HTTPException(429, "GEMINI_QUOTA")
-        response.raise_for_status()
-        candidate = response.json()["candidates"][0]
-        parts = candidate["content"]["parts"]
-        answer = "\n".join(part["text"] for part in parts if isinstance(part.get("text"), str) and not part.get("thought")).strip()
-        if not answer:
-            raise ValueError("Empty Gemini answer")
-    except requests.Timeout as exc:
-        raise HTTPException(504, "GEMINI_TIMEOUT") from exc
-    except (requests.RequestException, KeyError, IndexError, TypeError, AttributeError, ValueError) as exc:
-        raise HTTPException(502, "GEMINI_UNAVAILABLE") from exc
-    return answer
+        if status != 200:
+            logger.warning("SOC Gemini returned unexpected HTTP %d", status)
+            raise HTTPException(502, "GEMINI_UNAVAILABLE")
+        return _extract_answer(response)
+    raise AssertionError("SOC Gemini request loop exhausted")
