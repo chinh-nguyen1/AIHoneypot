@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { LANGUAGE_KEY, setLanguage } from "./i18n";
 import { fetchDashboardStats, fetchDemoLogs, fetchLiveLogs } from "./services/api";
 
 jest.mock("./services/api");
@@ -58,8 +59,24 @@ test("the running dashboard sends API data to the statistics and event views", a
     const xss = Array.from(container.querySelectorAll(".soc-metric")).find((card) => card.textContent.startsWith("Tấn công XSS"));
     expect(xss.querySelector(".soc-demo-count").textContent).toBe("2");
     expect(container.querySelector(".soc-metric--attack-total .soc-demo-count").textContent).toBe("3");
+    const callsBeforeLanguageChange = fetchLiveLogs.mock.calls.length;
+    await act(async () => {
+      const select = container.querySelector(".soc-language-switch select");
+      select.value = "en";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(container.querySelector("h1").textContent).toBe("System overview");
+    expect(container.querySelector('nav a[href="#events-history"]').textContent).toBe("Security history");
+    expect(container.querySelector("#events-title").textContent).toBe("Recent security events");
+    expect(container.querySelector("tbody").textContent).toContain("/search.php");
+    expect(container.querySelector(".soc-metric").textContent).toContain("Total events42");
+    expect(fetchLiveLogs.mock.calls.length).toBe(callsBeforeLanguageChange);
+    expect(localStorage.getItem(LANGUAGE_KEY)).toBe("en");
+    act(() => setLanguage("vi"));
+    expect(container.querySelector("h1").textContent).toBe("Tổng quan hệ thống");
   } finally {
     act(() => root.unmount());
+    setLanguage("vi");
     globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
   }
 });

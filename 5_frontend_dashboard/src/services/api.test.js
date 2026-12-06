@@ -1,4 +1,4 @@
-jest.mock("axios", () => ({ get: jest.fn() }));
+jest.mock("axios", () => ({ get: jest.fn(), post: jest.fn() }));
 
 const validStats = {
   total_logs: 4,
@@ -34,6 +34,20 @@ function loadApi(baseUrl = "") {
 }
 
 describe("Dashboard API client", () => {
+  test("sends the chosen UI language to SOC chat while preserving event IDs", async () => {
+    const { askGemini, axiosMock } = loadApi();
+    const { setLanguage } = require("../i18n");
+    axiosMock.post.mockResolvedValue({ data: { answer: "Review event #12." } });
+    try {
+      setLanguage("en");
+      await expect(askGemini("Summarize event #12", "12", [])).resolves.toBe("Review event #12.");
+      expect(axiosMock.post).toHaveBeenLastCalledWith(
+        "http://localhost:8000/soc/chat",
+        { question: "Summarize event #12", event_id: "12", previous_questions: [], language: "en" },
+        { timeout: 26000 },
+      );
+    } finally { setLanguage("vi"); }
+  });
   test("returns validated statistics and uses configured URL", async () => {
     const { fetchDashboardStats, axiosMock } = loadApi(
       "http://dashboard-api.test/",

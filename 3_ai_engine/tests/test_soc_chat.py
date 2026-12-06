@@ -10,6 +10,26 @@ from api import main, soc_chat
 
 
 class SocChatTests(unittest.TestCase):
+    def test_chat_language_defaults_to_vietnamese_and_rejects_unknown_languages(self):
+        from pydantic import ValidationError
+        self.assertEqual(soc_chat.ChatRequest(question="Summary").language, "vi")
+        self.assertEqual(soc_chat.ChatRequest(question="Summary", language="en").language, "en")
+        with self.assertRaises(ValidationError):
+            soc_chat.ChatRequest(question="Summary", language="fr")
+
+    def test_selected_language_is_a_system_instruction_without_changing_event_context(self):
+        response = Mock(status_code=200)
+        response.json.return_value = {"candidates": [{"content": {"parts": [{"text": "Event #7 requires review."}]}}]}
+        context = {"event": {"id": "7", "attack_type": "SQLi"}, "simulation": False}
+        for language, instruction in [("vi", "Trả lời bằng tiếng Việt"), ("en", "Reply in English")]:
+            with self.subTest(language=language), patch.object(soc_chat.requests, "post", return_value=response) as post, patch.object(soc_chat, "reserve_request"):
+                chat = soc_chat.ChatRequest(question="Summarize event #7", language=language)
+                soc_chat.generate_answer(("unit-test-key", "unit-test-model"), chat, context)
+                payload = post.call_args.kwargs["json"]
+                self.assertIn(instruction, payload["systemInstruction"]["parts"][0]["text"])
+                sent = json.loads(payload["contents"][0]["parts"][0]["text"])
+                self.assertEqual(sent["dashboard"], context)
+
     def setUp(self):
         self.request = SimpleNamespace(headers={"origin": "http://localhost:3000"})
         self.config = patch.dict(os.environ, {"GEMINI_API_KEY": "unit-test-key", "GEMINI_MODEL": "unit-test-model"})

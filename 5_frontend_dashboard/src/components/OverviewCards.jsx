@@ -1,103 +1,92 @@
+import { translate as t, useI18n } from "../i18n";
 import React, { useEffect, useId, useRef, useState } from "react";
 import EventGuidance from "./EventGuidance";
-
-function AttackGuidanceDialog({ attack, onClose }) {
+function AttackGuidanceDialog({
+  attack,
+  onClose
+}) {
+  useI18n();
   const dialog = useRef(null);
   const titleId = useId();
-
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
   }, []);
-
-  return (
-    <dialog ref={dialog} className="soc-dialog" aria-labelledby={titleId} onClose={onClose}>
+  return <dialog ref={dialog} className="soc-dialog" aria-labelledby={titleId} onClose={onClose}>
       <form method="dialog" className="soc-panel-heading">
-        <h2 id={titleId}>{attack.label}</h2>
-        <button type="submit">Đóng</button>
+        <h2 id={titleId}>{t(attack.label)}</h2>
+        <button type="submit">{t("Đóng")}</button>
       </form>
-      <EventGuidance event={{ classification_status: "CLASSIFIED", attack_type: attack.type }} />
-    </dialog>
-  );
+      <EventGuidance event={{
+      classification_status: "CLASSIFIED",
+      attack_type: attack.type
+    }} />
+    </dialog>;
 }
-
-function StatusMessage({ children, error = false }) {
-  return (
-    <p role={error ? "alert" : "status"} style={{ color: error ? "#ff8a80" : "#aaa" }}>
+function StatusMessage({
+  children,
+  error = false
+}) {
+  useI18n();
+  return <p role={error ? "alert" : "status"} style={{
+    color: error ? "#ff8a80" : "#aaa"
+  }}>
       {children}
-    </p>
-  );
+    </p>;
 }
-
-function DemoCount({ count }) {
-  return (
-    <>
+function DemoCount({
+  count
+}) {
+  useI18n();
+  return <>
       <p className="soc-demo-count">{count ?? "—"}</p>
-      <span className="soc-demo-count-label">Mô phỏng</span>
-    </>
-  );
+      <span className="soc-demo-count-label">{t("Mô phỏng")}</span>
+    </>;
 }
-
 export default function OverviewCards({
   stats,
   loading,
   refreshing,
   error,
   demoCounts,
-  demoError,
+  demoError
 }) {
+  useI18n();
   const [selectedAttack, setSelectedAttack] = useState(null);
-
   if (!stats && !demoCounts && loading) {
-    return <StatusMessage>Đang tải thống kê...</StatusMessage>;
+    return <StatusMessage>{t("Đang tải thống kê...")}</StatusMessage>;
   }
   if (!stats && !demoCounts && error) {
-    return <StatusMessage error>Không thể tải thống kê: {error}</StatusMessage>;
+    return <StatusMessage error>{t("Không thể tải thống kê: ")}{t(error)}</StatusMessage>;
   }
   if (!stats && !demoCounts) {
-    return <StatusMessage>Chưa có dữ liệu thống kê.</StatusMessage>;
+    return <StatusMessage>{t("Chưa có dữ liệu thống kê.")}</StatusMessage>;
   }
-
-  const attacks = [
-    ["Tấn công SQL Injection", "SQLi"],
-    ["Tấn công XSS", "XSS"],
-    ["Command Injection", "CmdI"],
-    ["Path Traversal", "PathTraversal"],
-  ];
+  const attacks = [[t("Tấn công SQL Injection"), "SQLi"], [t("Tấn công XSS"), "XSS"], ["Command Injection", "CmdI"], ["Path Traversal", "PathTraversal"]];
   const demoTotal = demoCounts ? Object.values(demoCounts).reduce((sum, count) => sum + count, 0) : null;
-
-  return (
-    <section aria-label="Thống kê tổng quan">
-      {error && (
-        <StatusMessage error>
-          Không thể cập nhật thống kê: {error}{stats && " Đang hiển thị số liệu lần tải thành công trước đó."}
-        </StatusMessage>
-      )}
-      {!error && refreshing && (
-        <StatusMessage>Đang cập nhật thống kê...</StatusMessage>
-      )}
-      {stats?.total_logs === 0 && (
-        <StatusMessage>Chưa có sự kiện nào được lưu.</StatusMessage>
-      )}
-      {demoError && <StatusMessage error>Không thể cập nhật số liệu mô phỏng.{demoCounts && " Đang hiển thị số liệu lần tải thành công trước đó."}</StatusMessage>}
+  return <section aria-label={t("Thống kê tổng quan")}>
+      {error && <StatusMessage error>{t("Không thể cập nhật thống kê: ")}{t(error)}{stats && t(" Đang hiển thị số liệu lần tải thành công trước đó.")}
+        </StatusMessage>}
+      {!error && refreshing && <StatusMessage>{t("Đang cập nhật thống kê...")}</StatusMessage>}
+      {stats?.total_logs === 0 && <StatusMessage>{t("Chưa có sự kiện nào được lưu.")}</StatusMessage>}
+      {demoError && <StatusMessage error>{t("Không thể cập nhật số liệu mô phỏng.")}{demoCounts && t(" Đang hiển thị số liệu lần tải thành công trước đó.")}</StatusMessage>}
       <div className="soc-metrics">
-        <div className="soc-metric"><h3>Tổng số sự kiện</h3><p>{stats?.total_logs ?? "—"}</p></div>
-        {attacks.map(([label, type]) => (
-          <div key={type} className="soc-metric soc-metric--attack">
-            <h3><button type="button" className="soc-event-link soc-metric-link"
-              aria-label={"Xem cách xử lý " + label} onClick={() => setSelectedAttack({ label, type })}>
-              {label}
+        <div className="soc-metric"><h3>{t("Tổng số sự kiện")}</h3><p>{stats?.total_logs ?? "—"}</p></div>
+        {attacks.map(([label, type]) => <div key={type} className="soc-metric soc-metric--attack">
+            <h3><button type="button" className="soc-event-link soc-metric-link" aria-label={t("Xem cách xử lý ") + label} onClick={() => setSelectedAttack({
+            label,
+            type
+          })}>
+              {t(label)}
             </button></h3>
             <DemoCount count={demoCounts?.[type]} />
-          </div>
-        ))}
-        <div className="soc-metric"><h3>IP duy nhất</h3><p>{stats?.unique_ips ?? "—"}</p></div>
-        <div className="soc-metric"><h3>Cần xem xét</h3><p>{stats?.review_count ?? "—"}</p><a href="#events-review">Mở danh sách</a></div>
+          </div>)}
+        <div className="soc-metric"><h3>{t("IP duy nhất")}</h3><p>{stats?.unique_ips ?? "—"}</p></div>
+        <div className="soc-metric"><h3>{t("Cần xem xét")}</h3><p>{stats?.review_count ?? "—"}</p><a href="#events-review">{t("Mở danh sách")}</a></div>
         <div className="soc-metric soc-metric--attack-total">
-          <h3>Tổng số tấn công</h3>
+          <h3>{t("Tổng số tấn công")}</h3>
           <DemoCount count={demoTotal} />
         </div>
       </div>
       {selectedAttack && <AttackGuidanceDialog attack={selectedAttack} onClose={() => setSelectedAttack(null)} />}
-    </section>
-  );
+    </section>;
 }

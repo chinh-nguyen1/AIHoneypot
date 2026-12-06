@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "./connections";
+import { getLanguage } from "../i18n";
 const REQUEST_TIMEOUT_MS = 8000;
 
 export class DashboardApiError extends Error {
@@ -214,11 +215,12 @@ export async function createDemoEvent(scenario, variant) {
   return data;
 }
 
-export async function askGemini(question, eventId, previousQuestions) {
+export async function askGemini(question, eventId, previousQuestions, language = getLanguage()) {
   const { data } = await axios.post(API_BASE_URL + "/soc/chat", {
     question,
     event_id: eventId,
     previous_questions: previousQuestions,
+    language,
   }, { timeout: 26000 });
   if (typeof data?.answer !== "string" || !data.answer.trim()) {
     throw new DashboardApiError("Gemini trả về câu trả lời không hợp lệ.");

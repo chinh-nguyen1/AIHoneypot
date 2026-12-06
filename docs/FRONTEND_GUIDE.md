@@ -2,6 +2,25 @@
 
 Tài liệu này mô tả cách chạy hệ thống và dữ liệu mà giao diện có thể lấy từ API.
 
+## Ngôn ngữ Dashboard: Tiếng Việt / English
+
+- Chọn **Ngôn ngữ / Language** ở menu bên trái. Dashboard đổi nhãn, bộ lọc, bảng, thông báo lỗi, chi tiết và hướng dẫn xử lý ngay tại trang; các bộ lọc và dữ liệu đang xem được giữ lại.
+- Tiếng Việt là mặc định. Lựa chọn được lưu tại `localStorage` với khóa `aihoneypot.soc.language.v1`, dùng lại sau khi tải lại/mở app. Nếu trình duyệt chặn lưu trữ, vẫn chuyển được trong phiên hiện tại.
+- Bản web và app Windows dùng cùng Dashboard. Cổng mô phỏng 8081 cũng có bộ chọn, nhưng mỗi cổng có `localStorage` riêng theo quy tắc của trình duyệt.
+- Trợ lý gửi `language: "vi"` hoặc `"en"` qua `POST /soc/chat`; server chỉ chấp nhận hai giá trị này, mặc định `vi` cho client cũ. Gemini được yêu cầu trả lời bằng ngôn ngữ đã chọn. Hướng dẫn có sẵn cũng hỗ trợ câu hỏi Việt/Anh khi Gemini không khả dụng.
+- Mã sự kiện, nhãn phân loại chuẩn (SQLi/XSS/CmdI/PathTraversal/Normal), URI, payload, tên website do người dùng nhập, nhận xét gốc từ bộ phân tích và câu trả lời Gemini đã nhận được giữ nguyên. Chuyển ngôn ngữ không sửa log, rủi ro hoặc dữ liệu huấn luyện.
+
+Các bản dịch nằm trong `5_frontend_dashboard/src/i18n/`. `messages.json` chứa nhãn chung và `demoMessages.json` chứa tên/hướng dẫn của 12 biến thể mô phỏng. Khi thêm nội dung giao diện, dùng `translate`/`useI18n` và thêm bản dịch tương ứng; không dịch trực tiếp bằng cách sửa DOM.
+
+Để cập nhật cả giao diện và ngôn ngữ trả lời SOC trên máy đang chạy:
+
+```powershell
+docker compose -f docker-compose.yml -f compose.demo.yml build frontend_dashboard ai_engine
+docker compose -f docker-compose.yml -f compose.demo.yml up -d --no-deps frontend_dashboard ai_engine
+```
+
+Nếu máy có `compose.local.yml`, thêm `-f compose.local.yml` như cấu hình hiện tại. Giữ nguyên `.env` và các volume dữ liệu. Với đường dẫn Windows chứa `!`, dùng bản build Docker (đường dẫn bên trong `/app`), vì Webpack của react-scripts từ chối ký tự này trong đường dẫn build trên host. App Windows tải giao diện từ Docker; cập nhật ngôn ngữ không yêu cầu thay file `.exe`.
+
 ## 1. Chạy hệ thống
 
 Dùng cấu hình và các địa chỉ trong [README](../README.md#chạy-bản-demo). Mã React nằm trong `5_frontend_dashboard/`. Mục Website dùng Dashboard local tại cổng 3000. Dữ liệu mô phỏng mở trên cổng 8081.
