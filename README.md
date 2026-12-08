@@ -39,6 +39,7 @@ Gemini và email cần cấu hình riêng trong `.env`. Phân loại cục bộ 
 | `4_database` | Lược đồ MySQL |
 | `5_frontend_dashboard` | Giao diện SOC React |
 | `desktop` | Ứng dụng Windows và bước tự bật Docker |
+| `6_security_pentest` | Console và các mẫu yêu cầu giới hạn cho web bẫy trong lab; bật riêng theo [hướng dẫn](6_security_pentest/README.md) |
 
 Sau khi sửa mã nguồn, chạy lại lệnh Compose cho dịch vụ đã đổi rồi nhấn **Ctrl+R** trong ứng dụng. Xem [đóng gói Windows](desktop/README.md), [kết nối nguồn Website](docs/FRONTEND_GUIDE.md#5-kết-nối-access-log-theo-website) và [kịch bản bảo vệ](docs/CAPSTONE_DEMO.md).
 
